@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import { airports, rankOf } from '../data/airports';
+import { policyOf, deviceLabel, clientLabel, refundLabel, multiplierLabel } from '../data/policies';
+import { deviceCounts, clientCounts, multiplierCounts, sourceLevel, sourceLabel } from '../data/stats';
+
+const total = airports.length;
+const unlimitedNames = airports.filter((a) => policyOf(a.slug).device === 'unlimited').map((a) => a.name);
+
+const faqs = [
+  { q: '机场一般支持几台设备？', a: `各家规则不同。本站 ${total} 家资料里，写明不限设备的有 ${deviceCounts.unlimited ?? 0} 家，按套餐限制台数的 ${deviceCounts.limited ?? 0} 家，部分套餐不限的 ${deviceCounts.partial ?? 0} 家，资料说法不一的 ${deviceCounts.conflict ?? 0} 家，资料没写的 ${deviceCounts.unknown ?? 0} 家。资料没写的，购买前请向客服确认。` },
+  { q: '不限设备是不是流量也不限？', a: '不是。不限设备通常指可以在多台设备上同时使用同一个订阅，但这些设备共用套餐的流量；每月流量用完后仍要等重置或另外购买。' },
+  { q: '订阅链接和官方客户端有什么区别？', a: '订阅链接可以导入 Clash、小火箭（Shadowrocket）、v2rayN 等第三方客户端，换设备比较灵活；官方或自研客户端一般登录账号就能用，设置更简单，但只能用它提供的平台版本。' },
+  { q: '一家人共用一个机场够吗？', a: '先确认设备数政策，再按人数估算流量：同一订阅的多台设备共用流量，人数越多每月流量要越大。可以用本页的设备筛选工具，选「家庭共用」看流量也够用的套餐。' },
+];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+<Base
+  title="机场支持几台设备？34家机场设备数量与客户端对照表｜机场优选"
+  description={`机场能同时用几台设备、用订阅链接还是官方客户端？机场优选整理34家机场的设备数量政策、客户端方式、流量倍率与退款资料：${deviceCounts.unlimited ?? 0}家写明不限设备，附按设备数与用途筛选套餐的工具。`}
+  path="/device-guide/"
+  crumbs={[{ name: '设备与客户端', path: '/device-guide/' }]}
+  jsonLd={[faqLd]}
+>
+  <section class="container page-head">
+    <span class="eyebrow">装备选择 · 设备数量与客户端</span>
+    <h1>机场支持几台设备？设备数量与客户端指南</h1>
+    <p class="lead">家里几台手机、电脑、平板一起用，最先要确认的是设备数政策；第二件事是你的设备能不能用它的订阅链接或客户端。本页把 {total} 家的资料原话整理成一张表，并提供按设备数和用途筛选套餐的工具。所有政策都是服务商资料的摘要，购买前以官网为准。</p>
+  </section>
+
+  <section class="container" style="padding-bottom:20px">
+    <div class="prose">
+      <h2>34 家机场设备政策统计</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>设备政策（资料原话摘要）</th><th>品牌数</th></tr></thead>
+          <tbody>
+            {(['unlimited', 'limited', 'partial', 'conflict', 'unknown'] as const).map((k) => <tr><td>{deviceLabel[k]}</td><td>{deviceCounts[k] ?? 0}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p>写明不限设备的 {unlimitedNames.length} 家：{unlimitedNames.join('、')}。注意「不限设备」不等于不限流量，多台设备共用同一份套餐流量。客户端方式方面：{clientCounts.subscription ?? 0} 家标注提供订阅链接，{clientCounts.app ?? 0} 家标注使用官方专属客户端，{clientCounts.both ?? 0} 家两种都有；流量倍率方面，{multiplierCounts['1x'] ?? 0} 家标注 1 倍率，{multiplierCounts.unknown ?? 0} 家没有写明。</p>
+    </div>
+  </section>
+
+  <section class="container section" id="device-filter" style="padding-top:0" aria-labelledby="h-filter">
+    <div class="prose"><h2 id="h-filter">按设备数量与用途筛选套餐</h2>
+      <p>选同时使用的设备数、主要用途和客户端偏好，列出资料写明设备数够用、每月流量也够的月付套餐。用途对应的流量是本站的起步估算，想算得更准，用<a href="/budget-guide/#traffic-estimator">流量计算器</a>。</p></div>
+    <div class="tool card" data-tool="match">
+      <form class="tool-form" onsubmit="return false">
+        <div class="field"><label for="dg-dev">同时使用的设备数</label><input id="dg-dev" name="dev" type="number" inputmode="numeric" min="1" max="20" step="1" value="4" /></div>
+        <div class="field"><label for="dg-need">主要用途</label><select id="dg-need" name="need"><option value="light">轻度：网页、社交、消息</option><option value="ai">上班 / 学习：AI 工具与在线办公</option><option value="hd">常看 1080p 视频</option><option value="uhd">常看 4K 视频或大量下载</option><option value="family" selected>家庭共用：多人多设备</option><option value="biz">跨境业务：需要固定 IP</option></select></div>
+        <div class="field"><label for="dg-cli">客户端偏好</label><select id="dg-cli" name="cli"><option value="any">不限</option><option value="sub">订阅链接（Clash、小火箭等）</option><option value="app">官方客户端</option></select></div>
+      </form>
+      <div class="tool-out" aria-live="polite"><p class="small">选好条件后，这里会列出设备数与流量都符合的套餐；也可以直接看下面的 34 家对照表。</p></div>
+    </div>
+  </section>
+
+  <section class="container section" id="policy-table" style="padding-top:0" aria-labelledby="h-table">
+    <div class="prose"><h2 id="h-table">34 家机场设备、客户端、倍率与退款对照表</h2>
+      <p class="small">按核心推荐榜与目录顺序排列；每格是资料原话的摘要，属于服务商说法，本站没有逐台设备实测。表格可左右滑动。</p></div>
+    <div class="table-wrap">
+      <table class="policy-table">
+        <thead><tr><th>品牌</th><th>设备政策</th><th>客户端方式</th><th>流量倍率</th><th>退款资料</th><th>资料</th></tr></thead>
+        <tbody>
+          {airports.map((a) => {
+            const p = policyOf(a.slug);
+            return (
+              <tr>
+                <td class="name"><a href={`/airports/${a.slug}/`}>{a.name}</a>{rankOf(a) > 0 && <span class="chip chip-sun">精选 No.{rankOf(a)}</span>}</td>
+                <td><b>{deviceLabel[p.device]}</b>{p.deviceNote && <small>{p.deviceNote}</small>}</td>
+                <td><b>{clientLabel[p.client]}</b>{p.clientNote && <small>{p.clientNote}</small>}</td>
+                <td>{multiplierLabel[p.multiplier]}</td>
+                <td>{refundLabel[p.refund]}</td>
+                <td>{sourceLabel[sourceLevel(a.slug)]}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="container section" style="padding-top:0">
+    <div class="prose">
+      <h2>订阅链接还是官方客户端</h2>
+      <p>订阅链接可以导入 Clash 系客户端、小火箭（Shadowrocket）、v2rayN 等，适合已经习惯某个客户端、或者设备种类比较多的人；官方或自研客户端一般登录账号即可使用，适合第一次接触、不想自己导入订阅的人，但要先确认它有没有你需要的平台版本。各客户端的导入方法见<a href="/guides/clash-shadowrocket-v2rayn-client-guide/">《Clash、Shadowrocket、v2rayN 怎么选？》</a>，第一次使用可以先读<a href="/guides/airport-beginner-tutorial/">入门教程</a>。</p>
+      <h2>多设备共用时怎么估流量</h2>
+      <p>同一订阅下的设备共用流量，所以要按「每个人的用量相加」来估：例如两个人都是每月约 60GB，合计约 120GB，再留 20% 余量，看 150GB 档。按场景估算的例子见<a href="/guides/airport-by-scenario/">《按使用场景选机场》</a>，同样预算能买到多少流量见<a href="/guides/same-budget-plan-compare/">《同样的预算能买多少流量？》</a>。</p>
+    </div>
+  </section>
+
+  <section class="container section" style="padding-top:0" aria-labelledby="h-dfaq">
+    <h2 id="h-dfaq">设备与客户端常见问题</h2>
+    <div class="faq">
+      {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    </div>
+  </section>
+  <script src="/js/tools.js" defer></script>
+</Base>

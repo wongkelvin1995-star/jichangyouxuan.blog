@@ -7,6 +7,11 @@
 /js/*
   Cache-Control: public, max-age=3600
 
+# 选购工具的数据接口：不让搜索引擎收录（页面本身照常收录）
+/data/*
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=3600
+
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 

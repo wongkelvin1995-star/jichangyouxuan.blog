@@ -59,8 +59,8 @@ const margins = monthly
 const packRange = packs.length ? [Math.min(...packs.map(costPerGb)), Math.max(...packs.map(costPerGb))] : null;
 const tag = (p: (typeof ps)[number]) => (p.period === 'one-time' ? '一次性' : periodLabel[p.period]);
 
-const title = `${a.name}机场套餐价格、线路与适合人群｜机场优选 2026`;
-const description = `${a.name}${start ? ` ¥${fmt(start.priceCny)}${start.period === 'monthly' ? '/月' : ''}起` : ''}，共 ${ps.length} 档套餐。本页整理${a.name}的价格、每 GB 成本、线路、客户端与适合人群，资料${verified ? `按站长提供的截图核对于 ${date}` : `为 ${date} 历史参考`}，实测待更新。`;
+const title = `${a.name}机场套餐价格、优惠码与购买说明（2026）｜机场优选`;
+const description = `${a.name}${start ? ` ¥${fmt(start.priceCny)}${start.period === 'monthly' ? '/月' : ''}起` : ''}，共 ${ps.length} 档套餐${coupons[a.slug] ? `，优惠码 ${coupons[a.slug].code}` : ''}。本页整理${a.name}的价格、每 GB 成本、设备与客户端、适合人群和购买注意事项，资料${verified ? `按站长提供的截图核对于 ${date}` : `为 ${date} 历史参考`}，实测待更新。`;
 
 const faqs = [
   { q: `${a.name}多少钱？`, a: start ? `按 ${date} 整理的资料，${a.name}的入门${periodLabel[start.period]}套餐是「${start.planName}」，¥${fmt(start.priceCny)}，${start.gbPerMonth ? `每月 ${start.gbPerMonth}GB` : `${start.trafficGbPerPeriod}GB`}；共 ${ps.length} 档套餐，完整价格见本页套餐表。${verified ? '价格按站长提供的截图核对' : '价格为历史参考'}，不含优惠码，以结算页为准。` : '暂无套餐资料。' },

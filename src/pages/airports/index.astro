@@ -31,8 +31,8 @@ import { planStats } from '../../data/plans';
 const verifiedNames = planStats.verifiedBrands.map((x) => airports.find((a) => a.slug === x)?.name).join('、');
 ---
 <Base
-  title="机场导航｜34 家机场官网注册入口、套餐价格与品牌图鉴｜机场优选 2026"
-  description="机场导航：机场优选 2026 收录 34 家机场品牌的官网注册入口（推广链接）和独立详细页，含套餐价格、每 GB 成本、线路与客户端。按编辑精选顺序排列，实测待更新，不虚构评分。"
+  title="机场导航：34家机场品牌资料库、官网入口与套餐价格｜机场优选"
+  description="机场导航：机场优选收录 34 家机场品牌的官网入口（推广链接）和独立详细页，含套餐价格、每 GB 成本、优惠码、设备与客户端。前 12 家为核心推荐榜编辑精选顺序，不虚构评分。"
   path="/airports/"
   crumbs={[{ name: '机场图鉴', path: '/airports/' }]}
   jsonLd={[list]}
@@ -40,7 +40,7 @@ const verifiedNames = planStats.verifiedBrands.map((x) => airports.find((a) => a
   <section class="container page-head">
     <span class="eyebrow">机场图鉴 · 品牌资料库</span>
     <h1>34 家机场导航：品牌图鉴与官网注册入口</h1>
-    <p class="lead">这里收录了 34 家机场品牌。前 5 位是编辑精选展示顺序（灵动云固定第一），其余按站长安排的目录顺序排列。每个品牌都有自己的详细页，写明套餐价格、线路、客户端和适合人群；其中 {verifiedNames} 的价格已按站长提供的官网截图核对，其余为 {SITE.referenceDate} 的历史参考，本站实测数据待更新中，不会用评分或星级制造完整感。</p>
+    <p class="lead">这里收录了 34 家机场品牌。前 12 位是核心推荐榜的编辑精选展示顺序（灵动云固定第一，含推广合作），其余按站长安排的目录顺序排列。每个品牌都有自己的详细页，写明套餐价格、线路、客户端和适合人群；其中 {verifiedNames} 的价格已按站长提供的官网截图核对，其余为 {SITE.referenceDate} 的历史参考，本站实测数据待更新中，不会用评分或星级制造完整感。</p>
     <div class="callout callout-note">
       <b class="t">先读这三点</b>
       <ul>
@@ -54,7 +54,7 @@ const verifiedNames = planStats.verifiedBrands.map((x) => airports.find((a) => a
   <div class="container pp-sec" data-strip>
     <section class="pp-panel" aria-labelledby="dir-feat">
       <div class="pl-head">
-        <h2 id="dir-feat"><span class="ico" aria-hidden="true">★</span>编辑精选 TOP 5 轮播</h2>
+        <h2 id="dir-feat"><span class="ico" aria-hidden="true">★</span>核心推荐榜前 5 家</h2>
         <div class="pl-arrows"><button type="button" data-dir="-1" aria-label="向左">‹</button><button type="button" data-dir="1" aria-label="向右">›</button></div>
       </div>
       <div class="pl-strip">
@@ -75,7 +75,7 @@ const verifiedNames = planStats.verifiedBrands.map((x) => airports.find((a) => a
       <input id="dir-q" type="search" placeholder="按名称搜索，如：灵动云、飞V、firefly" autocomplete="off" />
       <div class="chips" role="group" aria-label="筛选">
         <button class="chip chip-btn is-active" type="button" data-f="all">全部 34</button>
-        <button class="chip chip-btn" type="button" data-f="top">编辑精选 TOP 5</button>
+        <button class="chip chip-btn" type="button" data-f="top">核心推荐榜 12 家</button>
         <button class="chip chip-btn" type="button" data-f="rest">其余 29 家</button>
       </div>
       <label class="visually-hidden" for="dir-sort">显示顺序</label>

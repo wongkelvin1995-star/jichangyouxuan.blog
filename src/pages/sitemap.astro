@@ -5,7 +5,7 @@ import { airports } from '../data/airports';
 const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
 const pages = [
   ['/', '首页'], ['/airports/', '34 家机场图鉴'], ['/prices/', '套餐价格比较'], ['/rankings/', '价格排行榜'], ['/coupons/', '优惠码总表'], ['/budget-guide/', '按预算选机场'],
-  ['/selection-guide/', '机场选购指南'], ['/guides/', '原创文章列表'], ['/methodology/', '评选与套餐计算方法'], ['/faq/', '常见问题'], ['/updates/', '更新记录'], ['/search/', '站内搜索'],
+  ['/selection-guide/', '机场选购指南'], ['/buying-guide/', '机场购买指南'], ['/traffic-packages/', '一次性流量包对比'], ['/device-guide/', '设备数量与客户端指南'], ['/guides/', '原创文章列表'], ['/methodology/', '评选与套餐计算方法'], ['/faq/', '常见问题'], ['/updates/', '更新记录'], ['/search/', '站内搜索'],
   ['/guides/category/selection/', '分类：选购思路'], ['/guides/category/price/', '分类：价格成本'], ['/guides/category/lines/', '分类：线路选择'], ['/guides/category/scenarios/', '分类：使用场景'], ['/guides/category/clients/', '分类：客户端'], ['/guides/category/pitfalls/', '分类：避坑指南'], ['/guides/category/methodology/', '分类：方法与透明度'],
   ['/about/', '关于机场优选'], ['/affiliate-disclosure/', '推广关系说明'], ['/privacy/', '隐私政策'],
 ];

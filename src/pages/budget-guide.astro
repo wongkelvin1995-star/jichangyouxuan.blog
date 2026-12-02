@@ -39,14 +39,14 @@ const ldRows = [
 const ldDate = ldProfile.verifiedAt ?? ldProfile.collectedAt;
 ---
 <Base
-  title="根据预算选择机场｜流量估算器与预算反推每 GB 成本｜机场优选 2026"
-  description="不知道该花多少钱买机场？先用流量估算器算出每月需要多少 GB，页面会按流量列出够用的套餐（灵动云编辑精选在前），再用预算反推可接受的每 GB 成本，按月付试用、年付长期的顺序选择。"
+  title="机场流量怎么选？按预算与每月用量选机场套餐（流量计算器）｜机场优选"
+  description="机场流量怎么选、一个月该花多少钱？先用流量计算器算出每月需要多少 GB，按流量列出够用的套餐，再用预算反推每 GB 成本，并按设备数与使用场景筛选，月付试用、年付长期。"
   path="/budget-guide/"
   crumbs={[{ name: '按预算选', path: '/budget-guide/' }]}
 >
   <section class="container page-head">
     <span class="eyebrow">按预算选</span>
-    <h1>根据预算选择机场：先算清流量，再决定花多少钱</h1>
+    <h1>机场流量怎么选：先算每月流量，再按预算选套餐</h1>
     <p class="lead">预算有限时，最容易犯的错是先看最低价。更稳妥的顺序是：先估算每月需要多少流量，再用预算反推「每 GB 最多愿意花多少」，最后用月付做一次小额试用。下面两个小工具会帮你完成前两步。</p>
   </section>
 
@@ -90,6 +90,21 @@ const ldDate = ldProfile.verifiedAt ?? ldProfile.collectedAt;
     </div>
   </section>
 
+  <section class="container section" id="scenario" style="padding-top:0" aria-labelledby="h-scenario">
+    <div class="prose">
+      <h2 id="h-scenario">第三步：按设备数量与使用场景匹配套餐</h2>
+      <p>同一个订阅通常多台设备共用流量。选好同时使用的设备数、主要用途和客户端偏好，这里会列出资料写明设备数够用、每月流量也够的月付套餐；资料没写设备数的品牌单独列出，购买前请向客服确认。各场景的估算方法见<a href="/guides/airport-by-scenario/">《按使用场景选机场》</a>。</p>
+    </div>
+    <div class="tool card" data-tool="match">
+      <form class="tool-form" onsubmit="return false">
+        <div class="field"><label for="sm-dev">同时使用的设备数</label><input id="sm-dev" name="dev" type="number" inputmode="numeric" min="1" max="20" step="1" value="3" /></div>
+        <div class="field"><label for="sm-need">主要用途</label><select id="sm-need" name="need"><option value="light">轻度：网页、社交、消息</option><option value="ai" selected>上班 / 学习：AI 工具与在线办公</option><option value="hd">常看 1080p 视频</option><option value="uhd">常看 4K 视频或大量下载</option><option value="family">家庭共用：多人多设备</option><option value="biz">跨境业务：需要固定 IP</option></select></div>
+        <div class="field"><label for="sm-cli">客户端偏好</label><select id="sm-cli" name="cli"><option value="any">不限</option><option value="sub">订阅链接（Clash、小火箭等）</option><option value="app">官方客户端</option></select></div>
+      </form>
+      <div class="tool-out" aria-live="polite"><p class="small">选择设备数和用途后，这里会列出流量与设备数都符合的套餐。设备政策的原话摘要见<a href="/device-guide/">设备数量与客户端指南</a>。</p></div>
+    </div>
+  </section>
+
   <section class="container section" id="lingdongyun-by-usage" style="padding-top:0">
     <div class="section-head">
       <h2>灵动云套餐按每月用量怎么选</h2>
@@ -104,7 +119,7 @@ const ldDate = ldProfile.verifiedAt ?? ldProfile.collectedAt;
         </tbody>
       </table>
     </div>
-    <p class="small muted" style="margin-top:12px">穿云是年付专属档，购买日起每 30 天刷新流量，不参与优惠码；用码后价格按站长登记的折扣计算，以结算页为准。季付、半年付、两年付、三年付与重置包见<a href="/airports/lingdongyun/">灵动云详细页</a>，各档的每 GB 成本见<a href="/guides/lingdongyun-plan-price-structure/">灵动云套餐价格结构解读</a>。</p>
+    <p class="small muted" style="margin-top:12px">穿云是年付专属档，购买日起每 30 天刷新流量，不参与优惠码；用码后价格按站长登记的折扣计算，以结算页为准。季付、半年付与重置包见<a href="/airports/lingdongyun/">灵动云详细页</a>，各档的每 GB 成本见<a href="/guides/lingdongyun-plan-price-structure/">灵动云套餐价格结构解读</a>。</p>
   </section>
 
   <section class="container section" style="padding-top:0">
@@ -143,7 +158,7 @@ const ldDate = ldProfile.verifiedAt ?? ldProfile.collectedAt;
         </table>
       </div>
       <p>想要更完整的决策流程，请继续阅读<a href="/selection-guide/">机场选购指南</a>；想从概念上理解「需求比价格更重要」，请读<a href="/guides/airport-selection-2026-budget-traffic-needs/">《机场推荐指南：如何根据预算、流量与实际需求选择机场》</a>。</p>
-      <div class="callout callout-note"><b class="t">想看具体品牌？</b>浏览<a href="/airports/">34 家机场目录</a>，或查看首页的<a href="/#top5">编辑精选 TOP 5</a>。目录顺序不是测速排名。</div>
+      <div class="callout callout-note"><b class="t">想看具体品牌？</b>浏览<a href="/airports/">34 家机场目录</a>，或查看首页的<a href="/#top5">核心机场编辑推荐榜</a>。推荐榜与目录顺序都不是测速排名。</div>
     </div>
   </section>
 
@@ -217,4 +232,5 @@ const ldDate = ldProfile.verifiedAt ?? ldProfile.collectedAt;
       est();
     })();
   </script>
+  <script src="/js/tools.js" defer></script>
 </Base>

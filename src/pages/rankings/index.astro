@@ -19,8 +19,8 @@ const ld = rankings.map((r) => ({
 }));
 ---
 <Base
-  title="机场排行榜 2026：34 家机场排名（按价格规则，非测速）｜机场优选 2026"
-  description="2026 机场排名：按百元内年付每 GB 成本、年付入门价、月付每 GB 成本、年付月均、套餐档位数和流量包每 GB 成本六条价格规则给 34 家机场排行，规则可自行复算，不是测速排名。"
+  title="机场价格排行：34家机场每GB成本与年付价格排序（非测速）｜机场优选"
+  description="机场价格排行：按百元内年付每 GB 成本、年付入门价、月付每 GB 成本、年付月均、套餐档位数和流量包每 GB 成本六条价格规则给 34 家机场排行，规则可自行复算，不是测速排名。"
   path="/rankings/"
   crumbs={[{ name: '排行榜', path: '/rankings/' }]}
   jsonLd={ld}
@@ -35,7 +35,7 @@ const ld = rankings.map((r) => ({
   <div class="container pp-read no-side">
     <div class="pp-main">
       <div class="prose">
-        <div class="summary-box"><b>先读</b>排行榜与首页的「编辑精选 TOP 5」是两套东西：编辑精选是本站的推荐顺序（含推广合作，灵动云第一）；排行榜是纯规则排序，不受推荐影响，灵动云在不同榜单上的位置也不同。两者放在一起，是为了让你看到推荐背后的价格事实。</div>
+        <div class="summary-box"><b>先读</b>排行榜与首页的「核心机场编辑推荐榜」是两套东西：编辑精选是本站的推荐顺序（含推广合作，灵动云第一）；排行榜是纯规则排序，不受推荐影响，灵动云在不同榜单上的位置也不同。两者放在一起，是为了让你看到推荐背后的价格事实。</div>
         {rankings.map((r) => (
           <section id={r.id} style="margin-top:34px">
             <h2>{r.title}</h2>

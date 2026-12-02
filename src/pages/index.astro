@@ -4,86 +4,117 @@ import Mascot from '../components/Mascot.astro';
 import RegisterLink from '../components/RegisterLink.astro';
 import Art from '../components/Art.astro';
 import { getCollection } from 'astro:content';
-import { airports, top5, rankOf } from '../data/airports';
+import { airports, core, rankOf } from '../data/airports';
 import { homeFaqs } from '../data/faq';
 import { abs, fmtDate, SITE } from '../data/site';
-import { summaryLine, plansOf, startPlan, bestMonthlyGb, costPerGb, profileOf, fmt } from '../data/plans';
+import { summaryLine, plansOf, startPlan, bestMonthlyGb, costPerGb, profileOf, fmt, planStats, isCustom } from '../data/plans';
 import { coupons } from '../data/coupons';
 import { couponPrice, zheLabel, money } from '../data/pricing';
-import { paletteOf, initial } from '../data/art';
-import { categories, categoryOf } from '../data/categories';
-import { rankingById } from '../data/rankings';
-import { planStats } from '../data/plans';
+import { categories } from '../data/categories';
+import { policyOf, deviceLabel } from '../data/policies';
+import { updates } from '../data/updates';
+import { entryMonthly, oneTimePacks, budgetPicks, trafficPicks, cycleRows, periodsOf, sourceCounts, sourceLevel, sourceLabel, medianOf, round2 } from '../data/stats';
 
 const allGuides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
 const latest = [...allGuides].sort((a, b) => +b.data.updatedDate - +a.data.updatedDate || b.data.order - a.data.order);
 const posts = latest.slice(0, 6);
+const guideBy = (slug: string) => allGuides.find((g) => g.id === slug);
 
 // 首屏粒子与速度线：确定性随机，保证每次构建一致
 let seed = 11;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const particles = Array.from({ length: 26 }, () => ({ x: (rnd() * 100).toFixed(1), s: (3 + rnd() * 6).toFixed(1), d: (7 + rnd() * 8).toFixed(1), dl: (-rnd() * 14).toFixed(1), dx: ((rnd() - 0.5) * 120).toFixed(0) }));
-// 漫画集中线：从角色中心向外的细长楔形
 const wedges = Array.from({ length: 64 }, (_, i) => { const ang = (i / 64) * Math.PI * 2 + rnd() * 0.05; const r0 = 190 + rnd() * 80, r1 = 900 + rnd() * 300; const hw = 0.004 + rnd() * 0.006; const cx = 1130, cy = 300; return { d: `M${(cx + Math.cos(ang - hw) * r0).toFixed(0)} ${(cy + Math.sin(ang - hw) * r0).toFixed(0)}L${(cx + Math.cos(ang) * r1).toFixed(0)} ${(cy + Math.sin(ang) * r1).toFixed(0)}L${(cx + Math.cos(ang + hw) * r0).toFixed(0)} ${(cy + Math.sin(ang + hw) * r0).toFixed(0)}Z`, o: (0.12 + rnd() * 0.3).toFixed(2), w: rnd() > 0.7 }; });
 const burst = Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2; const r = i % 2 ? 150 : 230 + rnd() * 30; return `${(260 + Math.cos(a) * r).toFixed(0)},${(260 + Math.sin(a) * r).toFixed(0)}`; }).join(' ');
 const clouds = [[120, 110, 1.1], [420, 70, .8], [700, 130, .7], [1380, 90, .95], [1520, 200, .6]];
 const mesas = [[-40, 420, 260, 170, '#c9733a'], [180, 470, 160, 110, '#e08a4a'], [1180, 400, 300, 190, '#c9733a'], [1440, 450, 220, 140, '#e08a4a'], [900, 480, 180, 90, '#d47f42']];
 const rocks = [[300, 250, 28], [1500, 300, 20], [860, 190, 16]];
-const lines = Array.from({ length: 36 }, (_, i) => { const ang = (i / 36) * Math.PI * 2 + rnd() * 0.08; const len = 520 + rnd() * 420; return { x2: (1180 + Math.cos(ang) * len).toFixed(0), y2: (300 + Math.sin(ang) * len).toFixed(0), w: (0.6 + rnd() * 1.6).toFixed(1), o: (0.15 + rnd() * 0.5).toFixed(2) }; });
 
-// 八个内部类别（武道风命名 + 机场关键词说明）
-const cats = [
-  { href: '/#top5', ic: '🔥', t: '热血推荐', s: '编辑精选 TOP 5 机场' },
-  { href: '/budget-guide/', ic: '🗺️', t: '入门冒险', s: '新手按预算选机场' },
-  { href: '/airports/', ic: '🥋', t: '机场图鉴', s: '34 家品牌详细页' },
-  { href: '/guides/category/lines/', ic: '⚡', t: '线路实战', s: 'IEPL / IPLC / 中转 / 直连' },
-  { href: '/coupons/', ic: '🎯', t: '经典招式', s: '34 家优惠码与选购技巧' },
-  { href: '/rankings/', ic: '📊', t: '战力分析', s: '价格排行榜与每 GB 成本' },
-  { href: '/guides/', ic: '📜', t: '篇章解析', s: `${allGuides.length} 篇原创文章` },
-  { href: '/updates/', ic: '🕰️', t: '更新记录', s: '资料与页面更新日志' },
+// 2. 搜索中心：热门问题与搜索词
+const askQs = [
+  ['机场一个月多少钱？', '/guides/airport-monthly-price-2026/'],
+  ['100GB 流量够不够用？', '/guides/airport-traffic-how-much/'],
+  ['机场月付还是年付？', '/guides/monthly-vs-yearly-airport-plan/'],
+  ['机场优惠码怎么用？', '/guides/airport-coupon-how-to-use/'],
+  ['买了机场能退款吗？', '/guides/airport-refund-policy/'],
+  ['流量倍率是什么？', '/guides/traffic-multiplier-explained/'],
+].filter(([, href]) => !href.startsWith('/guides/') || guideBy(href.split('/')[2]));
+const hotTags = ['灵动云', '月付', '年付', '流量包', '优惠码', '每GB成本', '退款', '设备数', 'IEPL', 'Clash', '小火箭', '避坑'];
+
+// 3. 购买指南快捷入口（创意栏目名 + 清楚的搜索语义标题）
+const quick = [
+  { href: '/buying-guide/', ic: '🧭', t: '机场购买指南', k: '入门冒险', s: '怎么买：注册、下单、付款到导入订阅' },
+  { href: '/selection-guide/', ic: '🗺️', t: '机场选购指南', k: '修行路线', s: '怎么选：六步判断套餐值不值得买' },
+  { href: '/budget-guide/', ic: '🪙', t: '按预算选机场', k: '预算试炼', s: '流量估算器与预算反推每 GB 成本' },
+  { href: '/prices/', ic: '📊', t: '套餐价格对比', k: '战力分析', s: `${planStats.total} 档套餐、对比工具与计算器` },
+  { href: '/coupons/', ic: '🎯', t: '机场优惠码', k: '经典招式', s: '34 家优惠码与折扣计算器' },
+  { href: '/traffic-packages/', ic: '📦', t: '一次性流量包', k: '储备粮', s: '不按月清零的流量怎么买' },
+  { href: '/device-guide/', ic: '📱', t: '设备与客户端', k: '装备选择', s: '34 家设备政策与客户端方式' },
+  { href: '/guides/airport-buying-pitfalls-guide/', ic: '🛡️', t: '机场购买避坑', k: '防身术', s: '价格、倍率、退款条款逐条核对' },
 ];
 
-const featured = top5[0];
-const rest4 = top5.slice(1);
+// 4 / 5. 工具的默认结果（服务端生成，脚本加载后可交互）
+const BUDGET = 30, NEED = 150;
+const bPicks = budgetPicks(BUDGET);
+const tPicks = trafficPicks(NEED);
+const gbOf = (p: any) => (p.gbPerMonth ? p.gbPerMonth : p.trafficGbPerPeriod);
+
+// 6. 核心推荐榜（12 家）
+const featured = core[0];
 const ldStart = startPlan(featured.slug);
 const ldBest = bestMonthlyGb(featured.slug);
 const ldProfile = profileOf(featured.slug);
-
-const scenes = [
-  { icon: '🪙', title: '预算有限', sub: '如何选择入门套餐', text: '先月付小套餐试用，再决定是否升级。看懂「付款金额」和「每月流量」两个数。', href: '/budget-guide/', bg: 'linear-gradient(150deg,#b3341e,#ff6a1a 70%,#ffb21a)' },
-  { icon: '📊', title: '日常使用', sub: '如何判断每月流量', text: '用流量估算器把网页、视频、下载折算成每月 GB，再留出余量。', href: '/budget-guide/#traffic-estimator', bg: 'linear-gradient(150deg,#1b1838,#2e2461 60%,#5a3ea0)' },
-  { icon: '📱', title: '多设备用户', sub: '如何比较兼容性与设备限制', text: '手机、电脑、平板分别用什么客户端？订阅格式和同时在线设备数怎么核对。', href: '/guides/clash-shadowrocket-v2rayn-client-guide/', bg: 'linear-gradient(150deg,#163a8a,#2d7ff9 70%,#8ec2ff)' },
-  { icon: '🤖', title: 'AI 与流媒体需求', sub: '如何确认实际支持条件', text: '没有任何服务能永久保证解锁。下单前该问什么、怎么用月付验证。', href: '/guides/chatgpt-streaming-airport-checklist/', bg: 'linear-gradient(150deg,#0e7a6c,#1aa98f 70%,#8fe3c8)' },
-];
-
-// 战力比较：TOP 5 的入门月付价与月付每 GB 起步价（真实数据）
-const power = top5.map((a) => {
+const ldCoupon = coupons[featured.slug];
+const coreCards = core.slice(1).map((a) => {
   const s = startPlan(a.slug);
-  const b = bestMonthlyGb(a.slug);
-  return { a, entry: s?.period === 'monthly' ? s.priceCny : null, entryPlan: s, gb: b ? costPerGb(b) : null, gbPlan: b, n: plansOf(a.slug).length };
+  const pr = profileOf(a.slug);
+  return { a, s, periods: periodsOf(a.slug), dev: deviceLabel[policyOf(a.slug).device], fit: pr.suitableFor[0] ?? '', src: sourceLabel[sourceLevel(a.slug)] };
 });
-const maxEntry = Math.max(...power.map((p) => p.entry ?? 0));
-const maxGb = Math.max(...power.map((p) => p.gb ?? 0));
-const rk = rankingById('yearly-100-per-gb');
-
-const hotTags = [['灵动云', '灵动云'], ['预算', '预算'], ['月付', '月付'], ['年付', '年付'], ['每GB成本', '每 GB'], ['IEPL', 'IEPL'], ['IPLC', 'IPLC'], ['Clash', 'Clash'], ['小火箭', '小火箭'], ['ChatGPT', 'ChatGPT'], ['流量包', '流量包'], ['避坑', '避坑'], ['优惠码', '优惠码']];
-
 const itemList = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
-  name: '机场优选 2026 编辑精选 TOP 5（展示顺序，非测速排名）',
+  name: '机场优选核心推荐榜（编辑精选展示顺序，含推广合作，非测速排名）',
   itemListOrder: 'https://schema.org/ItemListOrderAscending',
-  numberOfItems: top5.length,
-  itemListElement: top5.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.name, url: abs(`/airports/${a.slug}/`) })),
+  numberOfItems: core.length,
+  itemListElement: core.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.name, url: abs(`/airports/${a.slug}/`) })),
 };
+
+// 7. 价格对比中心
+const priceRows = core.map((a) => {
+  const ps = plansOf(a.slug).filter((p) => !isCustom(p));
+  const s = startPlan(a.slug);
+  const b = bestMonthlyGb(a.slug);
+  const y = ps.filter((p) => p.period === 'yearly').sort((x, z) => x.priceCny - z.priceCny)[0];
+  const o = ps.filter((p) => p.period === 'one-time').sort((x, z) => x.priceCny - z.priceCny)[0];
+  return { a, s, b, y, o, src: sourceLabel[sourceLevel(a.slug)] };
+});
+
+// 8. 月付与年付
+const cyc = [{ slug: 'lingdongyun', name: '灵动云' }, { slug: 'flyv', name: '飞V' }].map((x) => ({ ...x, rows: cycleRows(x.slug) }));
+
+// 9. 一次性流量包
+const packTop = oneTimePacks.list.slice(0, 6);
+
+// 13. 优惠码中心
+const ldExcl = ldCoupon?.excludeLabel ?? '';
+
+// 14. 避坑知识库
+const pitfallSlugs = ['airport-buying-pitfalls-guide', 'traffic-multiplier-explained', 'airport-refund-policy', 'airport-runaway-risk', 'monthly-vs-yearly-airport-plan', 'airport-coupon-how-to-use'];
+const pitfallPosts = pitfallSlugs.map(guideBy).filter(Boolean) as any[];
+
+// 17. FAQ 结构化数据
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: homeFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+
+// 18. 资料来源统计
+const verifiedPlans = planStats.verified;
 ---
 <Base
-  title="机场优选｜2026 机场推荐、套餐价格比较与优惠码"
-  description="2026 机场推荐最新整理：机场优选编辑精选 TOP 5、34 家机场套餐价格比较与优惠码，按预算、流量、线路和客户端帮你挑选合适的机场，价格标明来源与日期。"
+  title="机场怎么选？2026机场购买指南、套餐选择与优惠码｜机场优选"
+  description="机场怎么买才合适？机场优选整理34家机场品牌资料，提供月付与年付套餐对比、预算筛选、流量计算、优惠码及购买避坑指南，帮助用户根据实际需求选择机场。"
   path="/"
-  jsonLd={[itemList]}
+  jsonLd={[itemList, faqLd]}
 >
-  <!-- A. 武道家动态首屏（白天荒野战场） -->
+  <!-- 1. 核心 H1 与价值说明（武道动态首屏） -->
   <section class="bd-hero">
     <svg class="bd-scene-art" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
       <defs>
@@ -117,26 +148,21 @@ const itemList = {
     </div>
     <div class="container bd-hero-inner">
       <div>
-        <span class="eyebrow">机场推荐 2026 · 独立选购博客 · 实测待更新</span>
-        <h1><span class="bd-title" data-text="机场优选 2026："><span>机场优选 2026：</span></span><br /><span class="bd-title" data-text="机场推荐与选购，"><span>机场推荐与选购，</span></span><br /><em class="bd-title is-gold" data-text="找到适合你的机场"><span>找到适合你的机场</span></em></h1>
-        <p class="hero-intro">「机场优选 2026」是一个独立的机场推荐网站，专注于梯子选择和套餐比较，帮助读者理解不同价格、流量周期、线路类型及客户端需求之间的差异。从入门套餐到多设备使用，我们用清晰的比较方法和实用指南，把选机场这件事讲明白。</p>
-        <form class="search-form" action="/search/" method="get" role="search">
-          <label class="visually-hidden" for="hero-q">搜索品牌或文章</label>
-          <input id="hero-q" type="search" name="q" placeholder="搜索品牌或文章，例如：灵动云、年付、IEPL" autocomplete="off" />
-          <button class="btn btn-sm" type="submit">搜索</button>
-        </form>
+        <span class="eyebrow">机场优选 · 2026 机场购买决策指南</span>
+        <h1><span class="bd-title" data-text="机场怎么选？"><span>机场怎么选？</span></span><br /><em class="bd-title is-gold" data-text="2026机场选购与购买指南"><span>2026机场选购与购买指南</span></em></h1>
+        <p class="hero-intro">机场优选把 34 家机场的月付、年付和流量包套餐整理成可以直接比较的数字：每月多少钱、能用多少流量、每 GB 多少钱、设备和退款写了什么、优惠码能不能用。先按预算和流量筛选，再看购买指南和避坑清单，选出真正适合自己的套餐。</p>
         <div class="btn-row">
-          <a class="btn btn-fire" href="#top5">查看热血推荐 →</a>
-          <a class="btn btn-ghost" href="/rankings/">价格排行榜</a>
+          <a class="btn btn-fire" href="#budget-filter">按预算开始选 →</a>
+          <a class="btn btn-ghost" href="/buying-guide/">机场购买指南</a>
         </div>
         <div class="trust" aria-label="本站原则">
           <span class="chip chip-sun">编辑精选 · 非测速排名</span>
-          <span class="chip">价格为 {SITE.referenceDate} 历史参考</span>
+          <span class="chip">价格标明来源与日期</span>
           <span class="chip">推广关系公开</span>
         </div>
       </div>
       <div class="bd-fighter">
-        <div class="bubble">我是小武！机场优选灵动云，本站第一推荐！</div>
+        <div class="bubble">我是小武！先算清流量和预算，再选机场！</div>
         <svg class="bd-burst" viewBox="0 0 520 520" aria-hidden="true" focusable="false">
           <g class="spin"><polygon points={burst} fill="#ffc400" stroke="#14214a" stroke-width="6" stroke-linejoin="round" /><polygon points={burst} fill="#fff6c4" transform="translate(260 260) scale(.72) translate(-260 -260)" opacity=".9" /></g>
         </svg>
@@ -149,39 +175,121 @@ const itemList = {
     </div>
   </section>
 
-  <!-- A2. 分类导航（八个内部类别） -->
-  <div class="container">
-    <nav class="bd-cats" aria-label="内容分类">
-      {cats.map((c) => (
-        <a class="bd-cat" href={c.href}><span class="ic" aria-hidden="true">{c.ic}</span><span><b>{c.t}</b><small>{c.s}</small></span></a>
-      ))}
-    </nav>
-  </div>
-
-  <!-- B. 热血推荐（编辑精选 TOP 5） -->
-  <section class="section" id="top5" style="padding-top:44px">
+  <!-- 2. 机场购买搜索中心 -->
+  <section class="section home-sec" id="search-center" aria-labelledby="h-search">
     <div class="container">
       <div class="bd-sec-head">
-        <div><span class="eyebrow">热血推荐</span><h2>机场推荐榜：编辑精选 TOP 5</h2></div>
+        <div><span class="eyebrow">搜索中心</span><h2 id="h-search">机场购买搜索中心：品牌、套餐与问题</h2></div>
+        <p>输入品牌、套餐或问题，搜索全站 34 家品牌页与 {allGuides.length} 篇文章；也可以直接点下面的常见问题。</p>
+      </div>
+      <form class="search-form search-center" action="/search/" method="get" role="search">
+        <label class="visually-hidden" for="hero-q">搜索品牌、套餐或问题</label>
+        <input id="hero-q" type="search" name="q" placeholder="例如：灵动云、年付、流量包、退款" autocomplete="off" />
+        <button class="btn btn-sm" type="submit">搜索</button>
+      </form>
+      <div class="ask-grid">
+        {askQs.map(([t, href]) => <a class="ask" href={href}>{t}</a>)}
+      </div>
+      <p class="small muted tag-line">热门搜索：{hotTags.map((t, i) => <>{i > 0 && ' · '}<a href={`/search/?q=${encodeURIComponent(t)}`}>{t}</a></>)}</p>
+    </div>
+  </section>
+
+  <!-- 3. 机场购买指南快捷入口 -->
+  <section class="section section-alt home-sec" id="quick" aria-labelledby="h-quick">
+    <div class="container">
+      <div class="bd-sec-head">
+        <div><span class="eyebrow">入门冒险</span><h2 id="h-quick">机场购买指南快捷入口</h2></div>
+        <p>从「怎么买」到「怎么选」「花多少钱」，每个入口都是一个可以直接用的页面或工具。</p>
+      </div>
+      <nav class="bd-cats quick-grid" aria-label="机场购买指南快捷入口">
+        {quick.map((c) => (
+          <a class="bd-cat" href={c.href}><span class="ic" aria-hidden="true">{c.ic}</span><span><b>{c.t}</b><small><span class="k">{c.k}</span>{c.s}</small></span></a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  <!-- 4. 按月付预算选择机场 -->
+  <section class="section home-sec" id="budget-filter" aria-labelledby="h-budget">
+    <div class="container">
+      <div class="bd-sec-head">
+        <div><span class="eyebrow">预算试炼</span><h2 id="h-budget">按月付预算选择机场</h2></div>
+        <p>填每月愿意花多少钱，列出预算内每家流量最多的一档月付套餐。下面默认是每月 ¥{BUDGET} 的结果。</p>
+      </div>
+      <div class="tool card" data-tool="budget">
+        <form class="tool-form" onsubmit="return false">
+          <div class="field"><label for="tb-budget">每月预算（元）</label><input id="tb-budget" name="budget" type="number" inputmode="decimal" min="0" step="1" value={BUDGET} /></div>
+          <div class="field"><label for="tb-gb">每月流量至少</label>
+            <select id="tb-gb" name="gbmin"><option value="0">不限</option><option value="50">50GB</option><option value="100">100GB</option><option value="150">150GB</option><option value="300">300GB</option><option value="500">500GB</option></select></div>
+        </form>
+        <div class="tool-out" aria-live="polite">
+          <p class="small"><b>{bPicks.length}</b> 家在 ¥{BUDGET}/月以内有月付套餐，每家取预算内流量最多的一档，流量中位数 {round2(medianOf(bPicks.map((x) => x.p.gbPerMonth!)))}GB/月。</p>
+          <ul class="tool-list">
+            {bPicks.slice(0, 8).map((x) => (
+              <li class={x.a.slug === 'lingdongyun' ? 'is-pin' : undefined}>
+                <span class="tl-main">{x.a.slug === 'lingdongyun' && <span class="chip chip-sun">编辑精选 No.1 · 推广合作</span>}<a class="nm" href={`/airports/${x.a.slug}/`}>{x.a.name}</a><span class="meta">{x.p.planName} · {x.p.gbPerMonth}GB/月 · 约 ¥{costPerGb(x.p).toFixed(2)}/GB · {deviceLabel[policyOf(x.a.slug).device]}</span></span>
+                <span class="tl-side"><b>¥{fmt(x.p.priceCny)}<small>/月</small></b><span class={`chip ${x.p.status === 'verified' ? 'chip-mint' : 'chip-sun'}`}>{sourceLabel[sourceLevel(x.a.slug)]}</span></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 按流量需求选择机场 -->
+  <section class="section section-alt home-sec" id="traffic-filter" aria-labelledby="h-traffic">
+    <div class="container">
+      <div class="bd-sec-head">
+        <div><span class="eyebrow">流量修行</span><h2 id="h-traffic">按每月流量需求选择机场</h2></div>
+        <p>知道自己每月要用多少流量，就能列出流量够用的月付里每家价格较低的一档。不确定用量，先用下面的<a href="#estimator">流量需求计算器</a>。</p>
+      </div>
+      <div class="tool card" data-tool="traffic">
+        <form class="tool-form" onsubmit="return false">
+          <div class="field"><label for="tt-need">每月需要的流量（GB）</label><input id="tt-need" name="need" type="number" inputmode="decimal" min="0" step="10" value={NEED} /></div>
+          <div class="chips" role="group" aria-label="常用流量">
+            {[50, 100, 150, 300, 500, 1000].map((g) => <button class={`chip chip-btn${g === NEED ? ' is-active' : ''}`} type="button" data-gb={g}>{g >= 1000 ? `${g / 1000}TB` : `${g}GB`}</button>)}
+          </div>
+        </form>
+        <div class="tool-out" aria-live="polite">
+          <p class="small"><b>{tPicks.length}</b> 家有每月不少于 {NEED}GB 的月付套餐，每家取够用的最低一档，价格中位数约 ¥{round2(medianOf(tPicks.map((x) => x.p.priceCny)))}/月。</p>
+          <ul class="tool-list">
+            {tPicks.slice(0, 8).map((x) => (
+              <li class={x.a.slug === 'lingdongyun' ? 'is-pin' : undefined}>
+                <span class="tl-main">{x.a.slug === 'lingdongyun' && <span class="chip chip-sun">编辑精选 No.1 · 推广合作</span>}<a class="nm" href={`/airports/${x.a.slug}/`}>{x.a.name}</a><span class="meta">{x.p.planName} · {x.p.gbPerMonth}GB/月 · 约 ¥{costPerGb(x.p).toFixed(2)}/GB · {deviceLabel[policyOf(x.a.slug).device]}</span></span>
+                <span class="tl-side"><b>¥{fmt(x.p.priceCny)}<small>/月</small></b><span class={`chip ${x.p.status === 'verified' ? 'chip-mint' : 'chip-sun'}`}>{sourceLabel[sourceLevel(x.a.slug)]}</span></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 核心机场编辑推荐榜 -->
+  <section class="section home-sec" id="top5" aria-labelledby="h-core">
+    <div class="container">
+      <div class="bd-sec-head">
+        <div><span class="eyebrow">热血推荐</span><h2 id="h-core">核心机场编辑推荐榜（12 家）</h2></div>
         <a class="more" href="/airports/">全部 34 家 ›</a>
-        <p>这是编辑精选展示顺序，<strong>不是测速排行榜</strong>，也不会因为价格排序或筛选而改变。本站与下列品牌存在推广合作关系，详见<a href="/affiliate-disclosure/">推广关系说明</a>；下面的数字全部来自 {SITE.referenceDate} 的套餐资料，不含优惠码。</p>
+        <p>这是编辑精选的展示顺序，<strong>不是测速排名或性能排名</strong>，也不会因为价格排序而改变。本站与下列品牌存在推广合作关系，排序包含这一因素，详见<a href="/affiliate-disclosure/">推广关系说明</a>。卡片里的价格不含优惠码，{sourceCounts.verified.join('、')} 已按官网截图核对，其余为历史参考或官网资料整理。</p>
       </div>
 
       <article class="bd-champ" aria-labelledby="top1-title">
         <div>
           <span class="crown">👑 编辑精选 No.1</span>
-          <h3 id="top1-title">{featured.name}<small>本站第 1 位推荐</small></h3>
-          <p>灵动云是本站现阶段的第一位编辑推荐。本站尚未公布独立实测数据，所以这里不写速度、延迟或稳定性的结论；下面的面板只放可以复算的套餐数字，建议先看详细页里的套餐表和「下单前的核对清单」，再用月付小额试用。</p>
-          <div class="bd-stats" aria-label="灵动云套餐数据（按站长提供的截图核对）">
-            <div class="bd-stat"><small>入门月付（原价）</small><b>{ldStart ? `¥${fmt(ldStart.priceCny)}/月` : '—'}{ldStart && couponPrice(ldStart) !== null && <span class="bd-after">用码后 ¥{money(couponPrice(ldStart)!)}/月</span>}</b></div>
+          <h3 id="top1-title">{featured.name}<small>核心推荐榜第 1 位 · 推广合作</small></h3>
+          <p>灵动云是本站现阶段的第一位编辑推荐：常规套餐标注不限速、不限设备、1.0 倍率，有月付、季付、半年付、年付四个周期，另有穿云年付、不限时流量包和独立 IP 定制。本站没有公布独立测速，下面只放可以复算的套餐数字。</p>
+          <div class="bd-stats" aria-label="灵动云套餐数据（按站长提供的官网截图核对）">
+            <div class="bd-stat"><small>入门月付（原价）</small><b>{ldStart ? `¥${fmt(ldStart.priceCny)}/月 · ${ldStart.gbPerMonth}GB` : '—'}{ldStart && couponPrice(ldStart) !== null && <span class="bd-after">用码后 ¥{money(couponPrice(ldStart)!)}/月</span>}</b></div>
             <div class="bd-stat"><small>月付每 GB 起</small><b>{ldBest ? `¥${costPerGb(ldBest).toFixed(2)}` : '—'}</b></div>
-            <div class="bd-stat"><small>套餐档位</small><b>{plansOf(featured.slug).length} 档</b></div>
-            <div class="bd-stat"><small>线路类型</small><b style="font-size:15px">{ldProfile.lineTypes.join(' / ') || '未说明'}</b></div>
-            <div class="bd-stat"><small>优惠码{(coupons[featured.slug]?.excludeLabel ?? coupons[featured.slug]?.excludePlans?.join('、')) ? `（${coupons[featured.slug].excludeLabel ?? coupons[featured.slug].excludePlans!.join('、')}除外）` : ''}</small><b>{coupons[featured.slug]?.code ?? '暂无'}{coupons[featured.slug]?.discount && <span class="bd-after">{zheLabel(coupons[featured.slug].discount!)}</span>}</b></div>
-            <div class="bd-stat"><small>本站实测</small><b style="font-size:15px">待更新中</b></div>
+            <div class="bd-stat"><small>付款周期</small><b style="font-size:15px">{periodsOf(featured.slug).join(' / ')}</b></div>
+            <div class="bd-stat"><small>设备政策</small><b style="font-size:15px">{deviceLabel[policyOf(featured.slug).device]}</b></div>
+            <div class="bd-stat"><small>优惠码（{ldExcl}除外）</small><b>{ldCoupon?.code ?? '暂无'}{ldCoupon?.discount && <span class="bd-after">{zheLabel(ldCoupon.discount)}</span>}</b></div>
+            <div class="bd-stat"><small>适合人群</small><b style="font-size:15px">{ldProfile.suitableFor[0]}</b></div>
           </div>
           <div class="btn-row">
-            <RegisterLink airport={featured} label="前往灵动云注册" class="btn btn-fire" where="home-top1" />
+            <RegisterLink airport={featured} label="前往灵动云官网" class="btn btn-fire" where="home-top1" />
             <a class="btn btn-ghost" href="/airports/lingdongyun/">灵动云详细页</a>
           </div>
         </div>
@@ -191,104 +299,224 @@ const itemList = {
         </div>
       </article>
 
-      <div class="bd-fcards">
-        {rest4.map((a) => (
-          <article class="bd-fcard">
-            <span class="no">No.{rankOf(a)}</span>
-            <span class="th" style={`background:${paletteOf(a.id - 1)}`} aria-hidden="true">{initial(a.name)}</span>
-            <h3>{a.name}{a.en && <span class="small muted" style="font-weight:700;margin-left:6px">{a.en}</span>}</h3>
-            <p class="meta">{summaryLine(a.slug)}{coupons[a.slug] && <> · 优惠码 <strong>{coupons[a.slug].code}</strong></>}</p>
-            <a class="btn btn-ghost btn-sm" href={`/airports/${a.slug}/`}>查看详细页</a>
-            <RegisterLink airport={a} label={`前往 ${a.name} 注册`} class="btn btn-sm" where="home-top5" />
+      <div class="core-grid">
+        {coreCards.map((c) => (
+          <article class="core-card">
+            <div class="core-top"><span class="no">No.{rankOf(c.a)}</span><h3><a href={`/airports/${c.a.slug}/`}>{c.a.name}</a>{c.a.en && <span class="en">{c.a.en}</span>}</h3></div>
+            <dl class="core-dl">
+              <dt>价格起点</dt><dd>{c.s ? `¥${fmt(c.s.priceCny)}${c.s.period === 'monthly' ? '/月' : ''} · ${gbOf(c.s)}GB${c.s.gbPerMonth ? '/月' : ''}` : '—'}</dd>
+              <dt>付款周期</dt><dd>{c.periods.join(' / ')}</dd>
+              <dt>设备政策</dt><dd>{c.dev}</dd>
+              <dt>适合人群</dt><dd>{c.fit || '资料未整理'}</dd>
+            </dl>
+            <p class="core-foot"><span class="chip">{c.src}</span>{coupons[c.a.slug] && <span class="small">优惠码 <code>{coupons[c.a.slug].code}</code></span>}</p>
+            <div class="btn-row"><a class="btn btn-ghost btn-sm" href={`/airports/${c.a.slug}/`}>详细页</a><RegisterLink airport={c.a} label="前往官网" class="btn btn-sm" where="home-core" /></div>
           </article>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- C. 机场图鉴（34 家品牌海报墙预览） -->
-  <section class="section section-alt" id="atlas" style="padding-block:44px">
+  <!-- 7. 套餐价格对比中心 -->
+  <section class="section section-alt home-sec" id="price-center" aria-labelledby="h-price">
     <div class="container">
       <div class="bd-sec-head">
-        <div><span class="eyebrow">机场图鉴</span><h2>34 家机场品牌图鉴</h2></div>
-        <a class="more" href="/airports/">打开完整图鉴 ›</a>
-        <p>每家品牌一张「角色卡」：首字封面、价格与线路一句话、套餐档位数和优惠码。收录不等于推荐，点进详细页能看到全部套餐、每 GB 成本和适合人群。</p>
+        <div><span class="eyebrow">战力分析</span><h2 id="h-price">套餐价格对比中心</h2></div>
+        <a class="more" href="/prices/">{planStats.total} 档全表 ›</a>
+        <p>核心推荐榜 12 家的价格起点放在一起看：每 GB 成本 = 价格 ÷ 周期总流量，越低越省。全部按不含优惠码的原价计算，想比较任意几家，用<a href="/prices/#compare">多品牌对比工具</a>。</p>
       </div>
-      <div class="pp-wall" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px">
-        {airports.slice(0, 12).map((a) => {
-          const r = rankOf(a);
-          return (
-            <article class={`pp-poster${r ? ' is-top' : ''}`}>
-              <a class="pp-cover" href={`/airports/${a.slug}/`} aria-label={`${a.name}详细页`}>
-                <Art i={a.id - 1} glyph={initial(a.name)} />
-                <span class="no">{a.id}</span>
-                {r > 0 && <span class="tag">精选 No.{r}</span>}
-                <span class="cap"><b style="font-size:16px">{a.name}</b><small>{summaryLine(a.slug).split(' · ')[0]}{coupons[a.slug] ? ` · 码 ${coupons[a.slug].code}` : ''}</small></span>
-              </a>
-            </article>
-          );
-        })}
+      <p class="small muted tbl-hint">表格可左右滑动。</p>
+      <div class="table-wrap">
+        <table class="tbl-num">
+          <thead><tr><th>品牌</th><th>入门月付</th><th>月付每 GB 起</th><th>年付起</th><th>一次性流量包</th><th>资料</th></tr></thead>
+          <tbody>
+            {priceRows.map((r) => (
+              <tr>
+                <td class="name"><a href={`/airports/${r.a.slug}/`}>No.{rankOf(r.a)} {r.a.name}</a></td>
+                <td>{r.s && r.s.period === 'monthly' ? `¥${fmt(r.s.priceCny)} / ${r.s.gbPerMonth}GB` : '—'}</td>
+                <td>{r.b ? `¥${costPerGb(r.b).toFixed(2)}` : '—'}</td>
+                <td>{r.y ? `¥${fmt(r.y.priceCny)}（${r.y.gbPerMonth}GB/月）` : '—'}</td>
+                <td>{r.o ? `¥${fmt(r.o.priceCny)} / ${r.o.trafficGbPerPeriod}GB 起` : '无'}</td>
+                <td>{r.src}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-      <div class="btn-row" style="margin-top:20px"><a class="btn" href="/airports/">查看全部 34 家图鉴</a><a class="btn btn-ghost" href="/coupons/">优惠码总表</a></div>
+      <p class="note small">按规则排序的榜单见<a href="/rankings/">机场价格排行榜</a>；任何套餐的每 GB 成本都可以用<a href="/prices/#calculator">每 GB 成本计算器</a>自己算。</p>
     </div>
   </section>
 
-  <!-- D. 实战名场面（按需求选） -->
-  <section class="section" id="by-need">
+  <!-- 8. 月付与年付套餐比较 -->
+  <section class="section home-sec" id="monthly-yearly" aria-labelledby="h-cycle">
     <div class="container">
       <div class="bd-sec-head">
-        <div><span class="eyebrow">实战场景</span><h2>按需求选择机场</h2></div>
-        <p>先想清楚「我为什么要买」，比比较价格更重要。四个场景分别对应一类常见需求，点进去都是有实际内容的页面。</p>
+        <div><span class="eyebrow">修行周期</span><h2 id="h-cycle">月付与年付套餐比较：用满几个月才划算</h2></div>
+        <p>年付的月均价更低，但相当于一次预付好几个月。下面用两家已核对价格的品牌算给你看：「回本月数」= 年付价 ÷ 月付价，连续用满这么久，年付才比月付省。</p>
       </div>
-      <div class="bd-scenes">
-        {scenes.map((n) => (
-          <a class="bd-scene" href={n.href} style={`background:${n.bg}`}>
-            <span class="ic" aria-hidden="true">{n.icon}</span>
-            <h3>{n.title}</h3>
-            <p class="sub">{n.sub}</p>
-            <p>{n.text}</p>
+      <div class="cycle-grid">
+        {cyc.map((c) => (
+          <div class="table-wrap">
+            <table class="tbl-num">
+              <caption><a href={`/airports/${c.slug}/`}>{c.name}</a> · 已核对</caption>
+              <thead><tr><th>档位</th><th>月付</th><th>年付</th><th>年付省</th><th>回本月数</th></tr></thead>
+              <tbody>
+                {c.rows.map((r) => <tr><td>{r.name}（{r.gb}GB）</td><td>¥{fmt(r.monthly)}</td><td>¥{fmt(r.yearly!)}</td><td>¥{fmt(r.save!)}</td><td>{r.breakEven} 个月</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+        ))}
+      </div>
+      <p class="note small">第一次买某一家，建议先月付；用满几个月再改年付。选任意品牌自己算，用<a href="/prices/#cycle-calc">月付与年付成本计算器</a>；取舍方法见<a href="/guides/monthly-vs-yearly-airport-plan/">《机场月付还是年付？》</a>。</p>
+    </div>
+  </section>
+
+  <!-- 9. 一次性流量包比较 -->
+  <section class="section section-alt home-sec" id="packs" aria-labelledby="h-packs">
+    <div class="container">
+      <div class="bd-sec-head">
+        <div><span class="eyebrow">储备粮</span><h2 id="h-packs">一次性流量包比较</h2></div>
+        <a class="more" href="/traffic-packages/">流量包全表 ›</a>
+        <p>本站资料里有 {oneTimePacks.brands} 家提供一次性（不限时）流量包，共 {oneTimePacks.count} 档：不按月清零、用完为止，每 GB 约 ¥{oneTimePacks.minPerGb.toFixed(2)}–{oneTimePacks.maxPerGb.toFixed(2)}，中位数约 ¥{oneTimePacks.medianPerGb.toFixed(2)}，普遍高于月付。适合偶尔使用或备用。</p>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl-num">
+          <thead><tr><th>品牌</th><th>流量包</th><th>价格</th><th>总流量</th><th>每 GB</th></tr></thead>
+          <tbody>
+            {packTop.map((x) => <tr><td><a href={`/airports/${x.p.airportSlug}/`}>{x.name}</a></td><td>{x.p.planName}</td><td>¥{fmt(x.p.priceCny)}</td><td>{x.p.trafficGbPerPeriod}GB</td><td>¥{x.gb.toFixed(2)}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <p class="note small">上表按每 GB 成本从低到高取前 6 档，价格为历史参考或已核对资料，以结算页为准。</p>
+    </div>
+  </section>
+
+  <!-- 10. 流量需求计算器 -->
+  <section class="section home-sec" id="estimator" aria-labelledby="h-est">
+    <div class="container">
+      <div class="bd-sec-head">
+        <div><span class="eyebrow">流量计算</span><h2 id="h-est">流量需求计算器：每月要多少 GB</h2></div>
+        <p>只有走代理的流量才计入套餐。填每天的使用时长，算出每月大概需要多少流量，再一键按这个流量筛选套餐。完整版在<a href="/budget-guide/#traffic-estimator">按预算选</a>页面。</p>
+      </div>
+      <div class="tool card" data-tool="estimate">
+        <form class="tool-form tool-form-wide" onsubmit="return false">
+          <div class="field"><label for="te-web">每天网页 / 社交（小时）</label><input id="te-web" name="web" type="number" inputmode="decimal" min="0" step="0.5" value="2" /></div>
+          <div class="field"><label for="te-vid">每天看视频（小时）</label><input id="te-vid" name="vid" type="number" inputmode="decimal" min="0" step="0.5" value="1" /></div>
+          <div class="field"><label for="te-ql">视频清晰度</label><select id="te-ql" name="ql"><option value="0.4">480p</option><option value="0.9">720p</option><option value="2" selected>1080p</option><option value="7">4K</option></select></div>
+          <div class="field"><label for="te-ai">每天 AI 与办公（小时）</label><input id="te-ai" name="ai" type="number" inputmode="decimal" min="0" step="0.5" value="1" /></div>
+          <div class="field"><label for="te-dl">每月大文件下载（GB）</label><input id="te-dl" name="dl" type="number" inputmode="decimal" min="0" step="1" value="0" /></div>
+          <div class="field"><label for="te-dev">同样使用的人数</label><input id="te-dev" name="dev" type="number" inputmode="numeric" min="1" max="10" step="1" value="1" /></div>
+        </form>
+        <div class="tool-out" aria-live="polite"><div class="tool-big">约 73 GB / 月</div><p class="small">按默认值（网页 2 小时、1080p 视频 1 小时、AI 与办公 1 小时）计算，留 20% 余量后约 88GB/月，建议看 100GB 档。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. 实际使用成本计算器 -->
+  <section class="section section-alt home-sec" id="cost-calc" aria-labelledby="h-cost">
+    <div class="container">
+      <div class="bd-sec-head">
+        <div><span class="eyebrow">真实成本</span><h2 id="h-cost">实际使用成本计算器：倍率与优惠码之后多少钱</h2></div>
+        <p>标价不等于真实成本：流量倍率会让可用流量变少，优惠码只对部分套餐有效，用不完的流量也算在成本里。填任意套餐的数字试试。</p>
+      </div>
+      <div class="tool card" data-tool="cost">
+        <form class="tool-form tool-form-wide" onsubmit="return false">
+          <div class="field"><label for="tc-price">套餐价格（元）</label><input id="tc-price" name="price" type="number" inputmode="decimal" min="0" step="0.1" value="20" /></div>
+          <div class="field"><label for="tc-period">付款周期</label><select id="tc-period" name="period"><option value="1" selected>月付</option><option value="3">季付</option><option value="6">半年付</option><option value="12">年付</option><option value="0">一次性流量包</option></select></div>
+          <div class="field"><label for="tc-gb">每月流量（流量包填总量，GB）</label><input id="tc-gb" name="gb" type="number" inputmode="decimal" min="0" step="10" value="100" /></div>
+          <div class="field"><label for="tc-mul">流量倍率</label><input id="tc-mul" name="mul" type="number" inputmode="decimal" min="0.1" step="0.5" value="1" /></div>
+          <div class="field"><label for="tc-off">优惠折扣（%，没有填 0）</label><input id="tc-off" name="off" type="number" inputmode="decimal" min="0" max="99" step="5" value="0" /></div>
+          <div class="field"><label for="tc-use">每月实际用量（GB）</label><input id="tc-use" name="use" type="number" inputmode="decimal" min="0" step="5" value="60" /></div>
+        </form>
+        <div class="tool-out" aria-live="polite"><div class="tool-big">¥0.20 / GB</div><p class="small">默认示例：¥20 月付 100GB、1 倍率、不用优惠码；每月实际用 60GB 时，按用量算每 GB 约 ¥0.33。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. 设备数量与使用需求筛选 -->
+  <section class="section home-sec" id="device-match" aria-labelledby="h-device">
+    <div class="container">
+      <div class="bd-sec-head">
+        <div><span class="eyebrow">装备选择</span><h2 id="h-device">设备数量与使用需求筛选</h2></div>
+        <p>选好要同时用几台设备、主要做什么、想用哪种客户端，列出资料写明设备数够用、流量也够的套餐。设备政策都是各家资料的原话摘要。</p>
+      </div>
+      <div class="tool card" data-tool="match">
+        <form class="tool-form" onsubmit="return false">
+          <div class="field"><label for="tm-dev">同时使用的设备数</label><input id="tm-dev" name="dev" type="number" inputmode="numeric" min="1" max="20" step="1" value="3" /></div>
+          <div class="field"><label for="tm-need">主要用途</label><select id="tm-need" name="need"><option value="light">轻度：网页、社交、消息</option><option value="ai" selected>上班 / 学习：AI 工具与在线办公</option><option value="hd">常看 1080p 视频</option><option value="uhd">常看 4K 视频或大量下载</option><option value="family">家庭共用：多人多设备</option><option value="biz">跨境业务：需要固定 IP</option></select></div>
+          <div class="field"><label for="tm-cli">客户端偏好</label><select id="tm-cli" name="cli"><option value="any">不限</option><option value="sub">订阅链接（Clash、小火箭等）</option><option value="app">官方客户端</option></select></div>
+        </form>
+        <div class="tool-out" aria-live="polite"><p class="small">本站资料里有 {airports.filter((a) => policyOf(a.slug).device === 'unlimited').length} 家标注不限设备；选择设备数和用途后，这里会列出流量也够用的套餐。完整对照见<a href="/device-guide/">设备数量与客户端指南</a>。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. 机场优惠码中心 -->
+  <section class="section section-alt home-sec" id="coupon-center" aria-labelledby="h-coupon">
+    <div class="container">
+      <div class="bd-sec-head">
+        <div><span class="eyebrow">经典招式</span><h2 id="h-coupon">机场优惠码中心</h2></div>
+        <a class="more" href="/coupons/">34 家优惠码 ›</a>
+        <p>优惠码在官网下单的结算页填写。本站登记了 34 家的优惠码，但只有灵动云登记了折扣率；其他品牌能省多少、适用哪些套餐，以结算页为准。</p>
+      </div>
+      <div class="coupon-hero card">
+        <div>
+          <span class="chip chip-sun">编辑精选 No.1 · 推广合作</span>
+          <h3>灵动云优惠码 <code>{ldCoupon?.code}</code>：{ldCoupon?.discount ? zheLabel(ldCoupon.discount) : ''}</h3>
+          <p class="small">适用：拂风、驭浪、破晓、凌霄的月付、季付、半年付、年付；{ldExcl}不参与。穿云价格已按比例调整为优惠价，不再叠加优惠码。以结算页为准。</p>
+          {ldStart && couponPrice(ldStart) !== null && <p class="small">例如拂风月付 ¥{fmt(ldStart.priceCny)} → 用码后 ¥{money(couponPrice(ldStart)!)}。</p>}
+        </div>
+        <div class="btn-row"><RegisterLink airport={featured} label="前往灵动云官网" class="btn btn-fire btn-sm" where="home-coupon" /><a class="btn btn-ghost btn-sm" href="/coupons/#coupon-calc">优惠码折扣计算器</a></div>
+      </div>
+      <ul class="code-grid">
+        {core.slice(1).map((a) => coupons[a.slug] && <li><a href={`/airports/${a.slug}/`}>{a.name}</a><code>{coupons[a.slug].code}</code></li>)}
+      </ul>
+      <p class="note small">优惠码怎么填、能不能和年付折扣同时用，见<a href="/guides/airport-coupon-how-to-use/">《机场优惠码怎么用？》</a>。</p>
+    </div>
+  </section>
+
+  <!-- 14. 机场购买避坑知识库 -->
+  <section class="section home-sec" id="pitfalls" aria-labelledby="h-pit">
+    <div class="container">
+      <div class="bd-sec-head">
+        <div><span class="eyebrow">防身术</span><h2 id="h-pit">机场购买避坑知识库</h2></div>
+        <p>价格、倍率、退款、年付和优惠码，是最常让人多花钱的地方。每篇都把「下单前要核对什么」写成具体动作。</p>
+      </div>
+      <div class="pit-grid">
+        {pitfallPosts.map((g) => (
+          <a class="pit-card" href={`/guides/${g.id}/`}>
+            <h3>{g.data.title}</h3>
+            <p>{g.data.summary}</p>
           </a>
         ))}
       </div>
+      <p class="note small">付款前把<a href="/buying-guide/#checklist">购买前检查清单</a>逐项打勾。</p>
     </div>
   </section>
 
-  <!-- E. 战力比较（价格） -->
-  <section class="section section-alt" id="price-compare" style="padding-block:44px">
+  <!-- 15. 34 家机场品牌资料库 -->
+  <section class="section section-alt home-sec" id="atlas" aria-labelledby="h-atlas">
     <div class="container">
       <div class="bd-sec-head">
-        <div><span class="eyebrow">战力比较</span><h2>TOP 5 套餐价格战力面板</h2></div>
-        <a class="more" href="/prices/">{planStats.total} 档套餐全表 ›</a>
-        <p>「战力」只是比喻，条形图里的数字都是可以复算的：入门月付价取每家常规月付档的起步价，每 GB 成本 = 月价 ÷ 每月流量。条越短越便宜。全部为 {SITE.referenceDate} 历史参考，不含优惠码，不代表速度。</p>
+        <div><span class="eyebrow">机场图鉴</span><h2 id="h-atlas">34 家机场品牌资料库</h2></div>
+        <a class="more" href="/airports/">完整图鉴 ›</a>
+        <p>每家都有独立详细页：全部套餐、每 GB 成本、付款周期、设备与客户端、优惠码和资料来源。收录不等于推荐，前 12 家为核心推荐榜顺序。</p>
       </div>
-      <div class="bd-power">
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>品牌</th><th>入门月付价（越低越好）</th><th>月付每 GB 起（越低越好）</th><th>档位</th></tr></thead>
-            <tbody>
-              {power.map((p, i) => (
-                <tr>
-                  <td class="name"><a href={`/airports/${p.a.slug}/`}>No.{i + 1} {p.a.name}</a><small>{p.gbPlan ? `每 GB 起步档：${p.gbPlan.planName}` : ''}</small></td>
-                  <td><span class="bd-bar"><i style={`--w:${p.entry ? ((p.entry / maxEntry) * 100).toFixed(0) : 0}%`}></i><b>{p.entry ? `¥${fmt(p.entry)}/月` : '—'}</b></span></td>
-                  <td><span class="bd-bar blue"><i style={`--w:${p.gb ? ((p.gb / maxGb) * 100).toFixed(0) : 0}%`}></i><b>{p.gb ? `¥${p.gb.toFixed(2)}` : '—'}</b></span></td>
-                  <td>{p.n} 档</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p class="note">全站 34 家按同样规则排序的榜单见<a href="/rankings/">价格排行榜</a>（例如「{rk.title}」目前排在前面的是 {rk.rows[0]?.airport.name} {rk.fmt(rk.rows[0]?.value ?? 0)}）。想自己算，用<a href="/prices/#calculator">每 GB 成本计算器</a>。</p>
-      </div>
+      <ul class="atlas-grid">
+        {airports.map((a) => (
+          <li><a href={`/airports/${a.slug}/`}><span class="no">{a.id}</span><b>{a.name}</b><small>{summaryLine(a.slug).split(' · ').slice(0, 2).join(' · ')}</small></a></li>
+        ))}
+      </ul>
     </div>
   </section>
 
-  <!-- F. 篇章解析（原创文章） -->
-  <section class="section" id="guides">
+  <!-- 16. 最新原创选购文章 -->
+  <section class="section home-sec" id="guides" aria-labelledby="h-posts">
     <div class="container">
       <div class="bd-sec-head">
-        <div><span class="eyebrow">篇章解析</span><h2>原创文章与选购解读</h2></div>
+        <div><span class="eyebrow">篇章解析</span><h2 id="h-posts">最新原创选购文章</h2></div>
         <a class="more" href="/guides/">全部 {allGuides.length} 篇 ›</a>
-        <p>每一篇都是可以直接读完的完整正文，注明发布与更新日期；数字示例若为假设会明确标出。</p>
+        <p>每篇都是可以直接读完的完整正文，注明发布与更新日期，数字来自本站资料并标明来源。</p>
       </div>
       <div class="bd-posts">
         <div class="pp-cards" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">
@@ -303,9 +531,9 @@ const itemList = {
             </a>
           ))}
         </div>
-        <aside class="pl-side" aria-label="侧栏">
-          <section class="pl-box" aria-labelledby="pl-cats">
-            <div class="pl-head"><h2 id="pl-cats"><span class="ico" aria-hidden="true">▤</span>分类专区</h2></div>
+        <aside class="pl-side" aria-label="文章分类">
+          <section class="pl-box">
+            <div class="pl-head"><p class="box-title"><span class="ico" aria-hidden="true">▤</span>分类专区</p></div>
             <ol class="pl-rank">
               {categories.map((c) => {
                 const n = allGuides.filter((g) => g.data.category === c.name).length;
@@ -315,20 +543,16 @@ const itemList = {
               })}
             </ol>
           </section>
-          <section class="pl-box" aria-labelledby="pl-tag">
-            <div class="pl-head"><h2 id="pl-tag"><span class="ico" aria-hidden="true">#</span>热门标签</h2><a class="more" href="/search/">搜索 ›</a></div>
-            <div class="pl-tags">{hotTags.map(([q, label]) => <a href={`/search/?q=${encodeURIComponent(q)}`}># {label}</a>)}</div>
-          </section>
         </aside>
       </div>
     </div>
   </section>
 
-  <!-- G. FAQ -->
-  <section class="section section-alt" id="faq" style="padding-block:44px">
+  <!-- 17. 常见问题 -->
+  <section class="section section-alt home-sec" id="faq" aria-labelledby="h-faq">
     <div class="container">
       <div class="bd-sec-head">
-        <div><span class="eyebrow">FAQ</span><h2>常见问题</h2></div>
+        <div><span class="eyebrow">FAQ</span><h2 id="h-faq">机场购买常见问题</h2></div>
         <a class="more" href="/faq/">更多问题 ›</a>
       </div>
       <div class="faq">
@@ -341,4 +565,45 @@ const itemList = {
       </div>
     </div>
   </section>
+
+  <!-- 18. 资料来源、编辑方法及推广关系 -->
+  <section class="section home-sec" id="sources" aria-labelledby="h-src">
+    <div class="container">
+      <div class="bd-sec-head">
+        <div><span class="eyebrow">透明说明</span><h2 id="h-src">资料来源、编辑方法与推广关系</h2></div>
+      </div>
+      <div class="src-grid">
+        <div class="card">
+          <h3>资料从哪里来</h3>
+          <ul class="small">
+            <li><b>已核对：</b>{sourceCounts.verified.join('、')}，按站长提供的官网套餐截图逐档核对（{SITE.dataCheckedOn}），共 {verifiedPlans} 档。</li>
+            <li><b>官网资料整理：</b>{sourceCounts.official.join('、')}，未经截图核对。</li>
+            <li><b>历史参考：</b>其余 {sourceCounts.reference.length} 家，{SITE.referenceDate} 整理，不代表当前在售。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>怎么比较</h3>
+          <p class="small">每 GB 成本 = 周期价格 ÷ 周期总流量；不同周期分开比较；实际可用流量 = 标称流量 ÷ 倍率。本站不发布测速排名，服务商的说法一律标为「服务商称」。规则见<a href="/methodology/">编辑与比较方法</a>。</p>
+        </div>
+        <div class="card">
+          <h3>推广关系</h3>
+          <p class="small">注册按钮是推广链接，本站可能因此获得收入；核心推荐榜的顺序包含推广合作因素，不是测速或性能排名。详见<a href="/affiliate-disclosure/">推广关系说明</a>。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 19. 全站更新记录 -->
+  <section class="section section-alt home-sec" id="changelog" aria-labelledby="h-log">
+    <div class="container">
+      <div class="bd-sec-head">
+        <div><span class="eyebrow">更新记录</span><h2 id="h-log">全站更新记录</h2></div>
+        <a class="more" href="/updates/">全部记录 ›</a>
+      </div>
+      <ol class="log-list">
+        {updates.slice(0, 4).map((u) => <li><time datetime={u.date}>{u.date}</time><span>{u.title}</span></li>)}
+      </ol>
+    </div>
+  </section>
+  <script src="/js/tools.js" defer></script>
 </Base>

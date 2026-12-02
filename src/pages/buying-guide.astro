@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import RegisterLink from '../components/RegisterLink.astro';
+import { airports } from '../data/airports';
+import { coupons } from '../data/coupons';
+import { refundCounts, entryMonthly, deviceCounts, clientCounts, sourceCounts } from '../data/stats';
+import { SITE } from '../data/site';
+
+const ld = airports.find((a) => a.slug === 'lingdongyun')!;
+const ldc = coupons.lingdongyun;
+
+const steps = [
+  { t: '先确定预算和每月流量', d: `不确定每月用多少流量，先用<a href="/budget-guide/#traffic-estimator">流量计算器</a>估一下，再留 20% 余量。本站资料里 34 家的入门月付从 ¥${entryMonthly.min} 到 ¥${entryMonthly.max}，中位数 ¥${entryMonthly.median}；按预算筛选可以用首页的<a href="/#budget-filter">按月付预算选择</a>。` },
+  { t: '挑 2–3 家放在一起比', d: '同一周期比较每 GB 成本，再看设备政策、客户端方式和退款资料。用<a href="/prices/#compare">多品牌对比工具</a>可以把 3 家并排放在一张表里。不要只看月价，也不要只看排名。' },
+  { t: '从官网进入用户中心注册', d: '只从品牌官网或可信入口进入，注意核对域名。注册建议用独立邮箱和独立密码，不要和常用账号的密码相同。本站的注册按钮是推广链接，详见<a href="/affiliate-disclosure/">推广关系说明</a>。' },
+  { t: '在用户中心选套餐和付款周期', d: '下单页通常会列出套餐、流量、周期和价格。第一次买某一家，建议先选月付；年付更省，但相当于预付 10 个月左右的费用，见<a href="/guides/monthly-vs-yearly-airport-plan/">《机场月付还是年付？》</a>。' },
+  { t: '在结算页填优惠码，核对实付金额', d: `优惠码一般在结算页填写，以结算页显示的实付金额为准。本站只有灵动云登记了折扣率（${ldc.code}，${ldc.excludeLabel}不参与）；其他品牌只登记了代码，能不能用、省多少以结算页为准。可以先用<a href="/coupons/#coupon-calc">优惠码折扣计算器</a>算一下。` },
+  { t: '付款前读一遍条款', d: `重点看退款、流量重置、设备数量和倍率。本站资料里写明可以退款的只有 ${refundCounts.stated ?? 0} 家，${refundCounts.unstated ?? 0} 家资料没有说明退款，买前可以先问客服。详见<a href="/guides/airport-refund-policy/">《机场可以退款吗？》</a>。` },
+  { t: '付款后获取订阅或下载客户端', d: `本站资料里 ${clientCounts.subscription ?? 0} 家标注提供通用订阅链接（可导入 Clash、小火箭、v2rayN 等），${clientCounts.app ?? 0} 家标注使用官方或自研客户端，${clientCounts.both ?? 0} 家两种都有。导入方法见<a href="/guides/clash-shadowrocket-v2rayn-client-guide/">客户端指南</a>和<a href="/device-guide/">设备与客户端指南</a>。` },
+  { t: '先试用几天，保存好记录', d: '先用常用的网站和应用试几天，看晚高峰是否够用。订单号、付款记录和与客服的对话截图都留着，需要售后或退款时会用到。确认合适之后，再考虑升级档位或改年付。' },
+];
+
+const checks = [
+  ['c1', '我知道自己每月大约需要多少 GB 流量（已留余量）', '/budget-guide/#traffic-estimator'],
+  ['c2', '我比较的是同一付款周期的每 GB 成本，而不是只看月价', '/prices/#calculator'],
+  ['c3', '我确认了流量是每月重置、到期清零，还是一次性用完为止', '/guides/cheap-airport-cost-per-gb/'],
+  ['c4', '我看过套餐或节点的流量倍率，知道实际可用流量是多少', '/guides/traffic-multiplier-explained/'],
+  ['c5', '我确认了同时可用的设备数够用', '/device-guide/'],
+  ['c6', '我确认了自己的设备能用它的订阅链接或客户端', '/guides/clash-shadowrocket-v2rayn-client-guide/'],
+  ['c7', '我读过退款条款，或已向客服问清楚退款条件', '/guides/airport-refund-policy/'],
+  ['c8', '第一次买这家，我选的是月付或短周期', '/guides/monthly-vs-yearly-airport-plan/'],
+  ['c9', '优惠码以结算页实付金额为准，不为了用码而换档', '/guides/airport-coupon-how-to-use/'],
+  ['c10', '我是从官网进入的，核对过域名，注册用了独立密码', '/guides/airport-buying-pitfalls-guide/'],
+  ['c11', '我会保存订单号、付款记录和客服对话', '/guides/airport-runaway-risk/'],
+];
+
+const faqs = [
+  { q: '机场怎么买？', a: '先按预算和每月流量选出 2–3 家，在品牌官网注册用户中心账号，选好套餐和付款周期，在结算页填优惠码并核对实付金额，付款后获取订阅链接或下载客户端导入使用。第一次买建议先月付。' },
+  { q: '在哪里购买机场套餐？', a: '在各品牌官网的用户中心下单。本站每个品牌详细页都有官网入口（推广链接），价格与套餐以官网结算页为准；不要从来历不明的转卖渠道购买。' },
+  { q: '第一次买机场选月付还是年付？', a: '建议先买月付。年付的月均价更低，但通常相当于预付 10 个月左右的月付费用，先用一个月确认线路、客户端和设备数都合适，再改年付更稳妥。' },
+  { q: '买机场需要注意什么？', a: '重点核对五件事：每月流量与重置方式、流量倍率、设备数量、客户端方式和退款条款。付款前可以把本页的购买前检查清单逐项打勾。' },
+  { q: '机场优惠码在哪里填？', a: `一般在用户中心下单的结算页填写，填写后以结算页显示的实付金额为准。本站登记了 34 家的优惠码，其中只有灵动云登记了折扣率（${ldc.code} 8 折，${ldc.excludeLabel}不参与）。` },
+];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+const howTo = { '@context': 'https://schema.org', '@type': 'HowTo', name: '机场怎么买：从选套餐到导入订阅的 8 个步骤', step: steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.t, text: s.d.replace(/<[^>]+>/g, '') })) };
+---
+<Base
+  title="机场怎么买？机场购买指南：官网购买套餐步骤与注意事项｜机场优选"
+  description="机场怎么买、在哪里买套餐？机场优选整理从预算与流量选择、官网注册下单、填写优惠码、核对退款条款到导入订阅的8个购买步骤，附可勾选的购买前检查清单与常见问题。"
+  path="/buying-guide/"
+  crumbs={[{ name: '购买指南', path: '/buying-guide/' }]}
+  jsonLd={[howTo, faqLd]}
+>
+  <section class="container page-head">
+    <span class="eyebrow">入门冒险 · 机场购买指南</span>
+    <h1>机场怎么买？机场购买指南：从选套餐到导入订阅</h1>
+    <p class="lead">第一次买机场，最容易出错的不是操作，而是买之前没算清楚流量、周期和条款。下面 8 个步骤按顺序做一遍，每一步都链接到对应的工具或文章；付款前再把<a href="#checklist">购买前检查清单</a>逐项打勾。</p>
+  </section>
+
+  <section class="container" style="padding-bottom:20px">
+    <div class="prose">
+      <h2 id="steps">机场购买步骤：8 步买到合适的套餐</h2>
+      <ol class="buy-steps">
+        {steps.map((s, i) => (
+          <li><h3><span class="no">{i + 1}</span>{s.t}</h3><p set:html={s.d} /></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="container section" id="checklist" style="padding-top:10px" aria-labelledby="h-check">
+    <div class="prose">
+      <h2 id="h-check">购买前检查清单（可勾选）</h2>
+      <p>逐项打勾，进度只保存在你自己的浏览器里，不会上传。没打勾的项目，建议先问清楚再付款。</p>
+    </div>
+    <div class="tool card" data-tool="checklist">
+      <ul class="check-list">
+        {checks.map(([id, t, href]) => (
+          <li><label><input type="checkbox" name={id} /> <span>{t}</span></label> <a class="small" href={href}>怎么核对</a></li>
+        ))}
+      </ul>
+      <div class="tool-out" aria-live="polite"><p class="small">已完成 0 / {checks.length} 项。</p></div>
+      <button class="btn btn-ghost btn-sm" type="button" data-reset>清空重来</button>
+    </div>
+  </section>
+
+  <section class="container section" style="padding-top:0">
+    <div class="prose">
+      <h2>官网购买套餐时最常见的三个误区</h2>
+      <ul>
+        <li><strong>只看月价：</strong>月价低的套餐流量往往也少，比较时要换算成每 GB 成本，并在同一付款周期内比较，见<a href="/guides/cheap-airport-cost-per-gb/">《便宜机场真的划算吗？》</a>。</li>
+        <li><strong>一上来就买年付：</strong>年付更省，但一次付得多，中途不用了能不能退要看条款；资料里写明退款规则的品牌很少，见<a href="/guides/airport-runaway-risk/">《机场跑路怎么办？》</a>。</li>
+        <li><strong>以为优惠码对所有套餐都有效：</strong>不少优惠码只对部分套餐或首单有效，填码后要看结算页的实付金额，见<a href="/guides/airport-coupon-how-to-use/">《机场优惠码怎么用？》</a>。</li>
+      </ul>
+      <p>想看更完整的避坑清单，读<a href="/guides/airport-buying-pitfalls-guide/">《机场购买避坑指南》</a>；不确定该选哪一类套餐，先看<a href="/selection-guide/">机场选购指南</a>和<a href="/guides/airport-by-scenario/">《按使用场景选机场》</a>。</p>
+
+      <h2>资料说明</h2>
+      <p>本页的品牌统计来自本站 34 家品牌资料：价格与套餐中 {sourceCounts.verified.join('、')} 已按站长提供的官网截图核对（{SITE.dataCheckedOn}），{sourceCounts.official.join('、')} 为官网资料整理，其余为 {SITE.referenceDate} 的历史参考；设备政策写明不限的 {deviceCounts.unlimited ?? 0} 家。具体以各品牌官网与结算页为准。</p>
+    </div>
+    <div class="card buy-cta">
+      <p><span class="chip chip-sun">编辑精选 No.1 · 推广合作</span> 想直接从一家开始？灵动云常规套餐标注不限设备、1.0 倍率，入门月付 ¥20/100GB，优惠码 <code>{ldc.code}</code>（{ldc.excludeLabel}不参与，以结算页为准）。</p>
+      <div class="btn-row"><RegisterLink airport={ld} label="前往灵动云官网" class="btn btn-fire btn-sm" where="buying-guide" /><a class="btn btn-ghost btn-sm" href="/airports/lingdongyun/">灵动云详细页</a></div>
+    </div>
+  </section>
+
+  <section class="container section" style="padding-top:0" aria-labelledby="h-bfaq">
+    <h2 id="h-bfaq">机场购买常见问题</h2>
+    <div class="faq">
+      {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    </div>
+  </section>
+  <script src="/js/tools.js" defer></script>
+</Base>

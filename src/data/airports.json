@@ -51,26 +51,6 @@
   },
   {
     "id": 6,
-    "slug": "yinxingren",
-    "name": "隐形人",
-    "en": "",
-    "aliases": [
-      "隐形人机场"
-    ],
-    "url": "https://varnexa.invisibleaff.com/#/?code=PoecAA0c"
-  },
-  {
-    "id": 7,
-    "slug": "laddercloud",
-    "name": "梯子云",
-    "en": "LadderCloud",
-    "aliases": [
-      "梯子云机场"
-    ],
-    "url": "https://varnexa.ladderaff.com/#/?code=NSTRhs22"
-  },
-  {
-    "id": 8,
     "slug": "flyv",
     "name": "飞V",
     "en": "FlyV",
@@ -80,7 +60,7 @@
     "url": "https://varnexa.flyvaff.com/#/?code=1mq17Z8C"
   },
   {
-    "id": 9,
+    "id": 7,
     "slug": "wavenet",
     "name": "浪网",
     "en": "WaveNet",
@@ -88,6 +68,26 @@
       "浪网机场"
     ],
     "url": "https://varnexa.wavenetaff.com/#/?code=Thua5OyI"
+  },
+  {
+    "id": 8,
+    "slug": "yinxingren",
+    "name": "隐形人",
+    "en": "",
+    "aliases": [
+      "隐形人机场"
+    ],
+    "url": "https://varnexa.invisibleaff.com/#/?code=PoecAA0c"
+  },
+  {
+    "id": 9,
+    "slug": "laddercloud",
+    "name": "梯子云",
+    "en": "LadderCloud",
+    "aliases": [
+      "梯子云机场"
+    ],
+    "url": "https://varnexa.ladderaff.com/#/?code=NSTRhs22"
   },
   {
     "id": 10,

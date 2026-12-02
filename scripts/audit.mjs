@@ -134,9 +134,21 @@ if (names.includes('大哥云')) fail('不应收录大哥云');
 const home = pages.find((p) => p.url === '/').html;
 const top1 = home.indexOf('id="top1-title"');
 if (top1 < 0 || !/id="top1-title">灵动云/.test(home)) fail('首页第一名不是灵动云');
-const order = ['灵动云', '暮光加速', '微风网络', '飞猫云', '大佬云'].map((n) => home.indexOf(`>${n}`, home.indexOf('id="top5"')));
-if (order.some((x, i) => x < 0 || (i && x < order[i - 1]))) fail('首页 TOP5 顺序不正确');
-if (!home.includes('机场优选 2026：') || !home.includes('机场推荐与选购，')) fail('首页 H1 文案不符');
+const CORE = ['灵动云', '暮光加速', '微风网络', '飞猫云', '大佬云', '飞V', '浪网', '隐形人', '梯子云', '无忧', 'firefly', '全球云'];
+{ let at = home.indexOf('id="top5"'); for (const n of CORE) { const i = home.indexOf(`>${n}`, at); if (i < 0) { fail(`首页核心推荐榜缺少或顺序不对：${n}`); break; } at = i + 1; } }
+const homePage = pages.find((p) => p.url === '/');
+if (homePage.title !== '机场怎么选？2026机场购买指南、套餐选择与优惠码｜机场优选') fail(`首页 title 不符：${homePage.title}`);
+if (homePage.h1s[0] !== '机场怎么选？2026机场选购与购买指南') fail(`首页 H1 不符：${homePage.h1s[0]}`);
+const secs = [...home.matchAll(/<section class="[^"]*(bd-hero|home-sec)[^"]*"/g)].length;
+if (secs !== 19) fail(`首页栏目数 ${secs} ≠ 19`);
+if (!/"@type":"ItemList"[\s\S]*?"numberOfItems":12/.test(home)) fail('首页缺少 12 家 ItemList 结构化数据');
+if (!/"@type":"FAQPage"/.test(home)) fail('首页缺少 FAQPage 结构化数据');
+for (const p of pages) if (!['/updates/', '/airports/lingdongyun/'].includes(p.url) && /两年付|三年付/.test(p.html.replace(/<script[\s\S]*?<\/script>/g, ''))) fail(`${p.url} 仍出现两年付 / 三年付`);
+for (const [u, ids] of Object.entries({ '/prices/': ['compare', 'cycle-calc', 'renewal', 'calculator'], '/coupons/': ['coupon-calc'], '/budget-guide/': ['scenario', 'traffic-estimator'], '/buying-guide/': ['checklist'], '/device-guide/': ['device-filter'] })) {
+  const pg = pages.find((p) => p.url === u);
+  if (!pg) { fail(`缺少页面 ${u}`); continue; }
+  for (const id of ids) if (!pg.html.includes(`id="${id}"`)) fail(`${u} 缺少锚点 #${id}`);
+}
 
 // 5. 文章
 const gdir = path.join('src/content/guides');
@@ -151,6 +163,8 @@ for (const f of gfiles) {
   console.log(`  文章 ${f.replace('.md', '')}: 汉字 ${n}，站内链接 ${links}`);
   if (n < 1000 || n > 2600) fail(`${f} 汉字数 ${n} 不在 1000–2600`);
   if (links < 2) fail(`${f} 站内链接不足 2 条`);
+  const faqN = (raw.split(/^---$/m)[1].match(/^\s+- q:/gm) || []).length;
+  if (faqN < 3) fail(`${f} 文末 FAQ 少于 3 条（${faqN}）`);
   if (!pages.find((p) => p.url === `/guides/${f.replace('.md', '')}/`)) fail(`${f} 未生成页面`);
 }
 

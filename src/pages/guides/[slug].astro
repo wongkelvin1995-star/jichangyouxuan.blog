@@ -33,6 +33,9 @@ const article = {
   author: { '@type': 'Organization', name: `${SITE.short}编辑部`, url: abs('/about/') },
   publisher: { '@id': abs('/#org') },
 };
+const faqLd = d.faq.length
+  ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: d.faq.map((f: { q: string; a: string }) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }]
+  : [];
 ---
 <Base
   title={d.title}
@@ -42,7 +45,7 @@ const article = {
   published={fmtDate(d.pubDate)}
   modified={fmtDate(d.updatedDate)}
   crumbs={[{ name: '文章', path: '/guides/' }, { name: d.title, path }]}
-  jsonLd={[article]}
+  jsonLd={[article, ...faqLd]}
 >
   <header class="container page-head" style="padding-bottom:26px">
     <span class="eyebrow">{d.category}</span>
@@ -59,6 +62,18 @@ const article = {
       <div class="prose">
         <Content />
       </div>
+
+      {d.faq.length > 0 && (
+        <section class="faq article-faq" aria-labelledby="article-faq">
+          <h2 id="article-faq">常见问题</h2>
+          {d.faq.map((f: { q: string; a: string }) => (
+            <details open>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </section>
+      )}
 
       <div class="cta-box">
         <Mascot />

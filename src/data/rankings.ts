@@ -1,6 +1,6 @@
 /**
  * 排行榜：全部按明确、可复算的价格规则生成，数据来自 profiles.json（2026-10-20 历史参考，不含优惠码）。
- * 不是测速排名，也与编辑精选 TOP 5 无关。规则写在每个榜单的 rule 字段，页面原样展示。
+ * 不是测速排名，也与核心推荐榜（编辑精选）无关。规则写在每个榜单的 rule 字段，页面原样展示。
  */
 import { airports, type Airport } from './airports';
 import { plansOf, costPerGb, perMonth, isCustom, type Plan } from './plans';

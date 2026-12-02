@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import { airports, rankOf } from '../data/airports';
+import { fmt, costPerGb } from '../data/plans';
+import { oneTimePacks, monthlyPlans, medianOf, sourceLevel, sourceLabel } from '../data/stats';
+import { coupons } from '../data/coupons';
+import { SITE } from '../data/site';
+
+const name = (slug: string) => airports.find((a) => a.slug === slug)?.name ?? slug;
+const rows = [...oneTimePacks.list].sort((a, b) => {
+  const ra = rankOf(airports.find((x) => x.slug === a.p.airportSlug)!) || 99;
+  const rb = rankOf(airports.find((x) => x.slug === b.p.airportSlug)!) || 99;
+  return ra - rb || a.p.priceCny - b.p.priceCny;
+});
+const monthlyMedian = medianOf(monthlyPlans.map((p) => costPerGb(p)));
+const small = oneTimePacks.list.filter((x) => x.p.trafficGbPerPeriod <= 200);
+const big = oneTimePacks.list.filter((x) => x.p.trafficGbPerPeriod > 200);
+const ldPacks = oneTimePacks.list.filter((x) => x.p.airportSlug === 'lingdongyun');
+
+const faqs = [
+  { q: '机场一次性流量包是什么？', a: '一次性流量包是一次付款、得到一笔总流量，用完为止，不按月清零，很多品牌标为「不限时流量包」。和月付套餐不同，它没有每月重置。具体有效期、能否和月付套餐同时使用，以各家官网说明为准。' },
+  { q: '流量包和月付哪个划算？', a: `按本站资料算，一次性流量包每 GB 约 ¥${oneTimePacks.minPerGb.toFixed(2)}–${oneTimePacks.maxPerGb.toFixed(2)}，中位数约 ¥${oneTimePacks.medianPerGb.toFixed(2)}；常规月付每 GB 中位数约 ¥${monthlyMedian.toFixed(2)}。每月都用的话月付明显更省，流量包更适合偶尔使用或当备用。` },
+  { q: '流量包能用优惠码吗？', a: `要看各家的规则。本站登记的灵动云优惠码 ${coupons.lingdongyun.code} 不适用于不限时流量包；其他品牌只登记了优惠码，能否用于流量包以结算页为准。` },
+  { q: '什么人适合买流量包？', a: '一个月只用几 GB 到几十 GB、用得不规律的人，或者已经有主力套餐、想留一份备用流量的人。如果每个月都稳定使用，先看年付小包和入门月付。' },
+];
+const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+<Base
+  title="机场流量包怎么买？一次性流量包价格与每GB成本对比｜机场优选"
+  description={`机场一次性流量包值不值得买？机场优选整理${oneTimePacks.brands}家机场共${oneTimePacks.count}档一次性流量包：价格、总流量与每GB成本，并和月付、年付小包对比，说明适合谁、怎么买。`}
+  path="/traffic-packages/"
+  crumbs={[{ name: '一次性流量包', path: '/traffic-packages/' }]}
+  jsonLd={[faqLd]}
+>
+  <section class="container page-head">
+    <span class="eyebrow">储备粮 · 一次性流量包</span>
+    <h1>一次性流量包对比：不按月清零的机场流量怎么买</h1>
+    <p class="lead">本站资料里有 {oneTimePacks.brands} 家机场提供一次性流量包，共 {oneTimePacks.count} 档。它们不按月清零、用完为止（有没有有效期以各家说明为准），但每 GB 约 ¥{oneTimePacks.minPerGb.toFixed(2)}–{oneTimePacks.maxPerGb.toFixed(2)}（中位数约 ¥{oneTimePacks.medianPerGb.toFixed(2)}），普遍高于常规月付的约 ¥{monthlyMedian.toFixed(2)}。下面把全部流量包列出来，并说明什么情况下值得买。</p>
+  </section>
+
+  <section class="container" style="padding-bottom:20px">
+    <div class="prose">
+      <h2>流量包、月付和年付小包怎么选</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>买法</th><th>每 GB 成本（本站资料）</th><th>适合谁</th><th>要注意</th></tr></thead>
+          <tbody>
+            <tr><td>一次性流量包</td><td>约 ¥{oneTimePacks.minPerGb.toFixed(2)}–{oneTimePacks.maxPerGb.toFixed(2)}，中位数约 ¥{oneTimePacks.medianPerGb.toFixed(2)}</td><td>用得少、用得不规律，或当备用</td><td>有效期与使用规则以官网为准；部分优惠码不适用</td></tr>
+            <tr><td>常规月付</td><td>中位数约 ¥{monthlyMedian.toFixed(2)}</td><td>每月稳定使用</td><td>流量按月重置，用不完不结转</td></tr>
+            <tr><td>年付小包</td><td>见<a href="/guides/small-traffic-airport-plans/">小流量套餐对比</a></td><td>每月几十 GB、确定会用满一年</td><td>一次付一年，中途不用的部分能否退要看条款</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>算法：每 GB 成本 = 价格 ÷ 总流量；月付按每月流量算。不同周期的数字只用于说明差距，真正比较时请用<a href="/prices/#calculator">每 GB 成本计算器</a>代入同一用量。流量只是偶尔不够时，也可以对比升级和重置包，见<a href="/prices/#renewal">续费与升级成本比较</a>。</p>
+    </div>
+  </section>
+
+  <section class="container section" id="packs-table" style="padding-top:0" aria-labelledby="h-all">
+    <div class="prose"><h2 id="h-all">全部 {oneTimePacks.count} 档一次性流量包</h2>
+      <p class="small">按核心推荐榜顺序、同品牌内按价格排列；价格为未用优惠码的原价。{ldPacks.length > 0 && <>灵动云（编辑精选 No.1，推广合作）的不限时流量包不参与优惠码 {coupons.lingdongyun.code}。</>}表格可左右滑动。</p></div>
+    <div class="table-wrap">
+      <table class="tbl-num">
+        <thead><tr><th>品牌</th><th>流量包</th><th>价格</th><th>总流量</th><th>每 GB</th><th>资料</th><th>说明</th></tr></thead>
+        <tbody>
+          {rows.map((x) => (
+            <tr>
+              <td class="name"><a href={`/airports/${x.p.airportSlug}/`}>{name(x.p.airportSlug)}</a></td>
+              <td>{x.p.planName}</td>
+              <td>¥{fmt(x.p.priceCny)}</td>
+              <td>{x.p.trafficGbPerPeriod}GB</td>
+              <td>¥{x.gb.toFixed(2)}</td>
+              <td>{x.p.status === 'verified' ? '已核对' : sourceLabel[sourceLevel(x.p.airportSlug)]}</td>
+              <td class="small">{x.p.note || '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">已核对的价格按站长提供的官网截图核对（{SITE.dataCheckedOn}），其余为 {SITE.referenceDate} 的历史参考或官网资料整理，不代表当前在售，以结算页为准。</p>
+  </section>
+
+  <section class="container section" style="padding-top:0">
+    <div class="prose">
+      <h2>小流量包和大流量包的差别</h2>
+      <p>200GB 以内的小包共 {small.length} 档，每 GB 中位数约 ¥{medianOf(small.map((x) => x.gb)).toFixed(2)}；200GB 以上的大包共 {big.length} 档，每 GB 中位数约 ¥{medianOf(big.map((x) => x.gb)).toFixed(2)}。包越大，单价通常越低，但一次付出的金额也越大。只是备用的话，小包就够了；把流量包当主力用，往往不如直接买月付。</p>
+      <h2>买流量包前核对三件事</h2>
+      <ol>
+        <li><strong>有效期：</strong>「不限时」也可能受账号有效期或服务条款约束，以官网说明为准。</li>
+        <li><strong>能否叠加：</strong>流量包能不能和已有的月付套餐同时使用、先扣哪一份，不同品牌规则不同，可以先问客服。</li>
+        <li><strong>倍率：</strong>部分节点有倍率时，实际可用流量 = 标称流量 ÷ 倍率，见<a href="/guides/traffic-multiplier-explained/">《机场流量倍率是什么？》</a>。</li>
+      </ol>
+      <p>还不确定自己每月要多少流量？先用<a href="/budget-guide/#traffic-estimator">流量计算器</a>估算，再读<a href="/guides/airport-traffic-how-much/">《机场流量怎么选？》</a>。</p>
+    </div>
+  </section>
+
+  <section class="container section" style="padding-top:0" aria-labelledby="h-pfaq">
+    <h2 id="h-pfaq">流量包常见问题</h2>
+    <div class="faq">
+      {faqs.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    </div>
+  </section>
+</Base>
