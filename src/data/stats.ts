@@ -97,8 +97,8 @@ export function cycleRows(slug: string) {
 
 /** 一档套餐可以用的付款周期（中文） */
 export const periodsOf = (slug: string) => {
-  const order = ['monthly', 'quarterly', 'half-year', 'yearly', 'one-time'];
-  const label: Record<string, string> = { monthly: '月付', quarterly: '季付', 'half-year': '半年付', yearly: '年付', 'one-time': '流量包' };
+  const order = ['monthly', 'quarterly', 'half-year', 'yearly', 'two-year', 'three-year', 'one-time'];
+  const label: Record<string, string> = { monthly: '月付', quarterly: '季付', 'half-year': '半年付', yearly: '年付', 'two-year': '两年付', 'three-year': '三年付', 'one-time': '流量包' };
   const have = new Set(plansOf(slug).map((p) => p.period));
   return order.filter((k) => have.has(k as Plan['period'])).map((k) => label[k]);
 };

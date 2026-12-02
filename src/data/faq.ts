@@ -13,7 +13,7 @@ export const faqs: Faq[] = [
   { group: '价格与套餐', home: true, q: '机场一个月多少钱？',
     get a() { return `本站整理的 ${entryMonthly.count} 家机场里，入门月付价从 ¥${yuan(entryMonthly.min)} 到 ¥${yuan(entryMonthly.max)}，中位数约 ¥${yuan(entryMonthly.median)}，通常对应每月 50–150GB 流量；流量越大的档位月价越高，但每 GB 成本往往越低。其中 ${sourceCounts.verified.join('、')} 的价格已按官网截图核对，其余为历史参考或官网资料整理，以结算页为准。`; } },
   { group: '价格与套餐', home: true, q: '机场优惠码怎么用？',
-    get a() { return `优惠码在用户中心下单的结算页填写，不是所有套餐都能用。本站登记了 34 家的优惠码，但只有灵动云登记了折扣率：${ld.code} 对拂风、驭浪、破晓、凌霄的月付、季付、半年付、年付为 8 折，${ld.excludeLabel}不参与；穿云价格已按比例调整为优惠价，不再叠加优惠码。其他品牌的折扣与有效期以结算页为准。`; } },
+    get a() { return `优惠码在用户中心下单的结算页填写，不是所有套餐都能用。本站登记了 34 家的优惠码，其中灵动云 ${ld.code} 对拂风、驭浪、破晓、凌霄的月付、季付、半年付、年付、两年付、三年付为 8 折，${ld.excludeLabel}不参与；穿云价格已按比例调整为优惠价，不再叠加优惠码。跨界登记了新人码 kuajie 全场 8 折。其他品牌的折扣与有效期以结算页为准。`; } },
   { group: '价格与套餐', home: true, q: '买了机场可以退款吗？',
     get a() { return `要看各家条款。本站资料里 34 家中只有 ${refundCounts.stated ?? 0} 家写明可以申请退款，${refundCounts.partial ?? 0} 家写明部分商品不退，其余 ${refundCounts.unstated ?? 0} 家资料没有说明退款规则。所以付款前要先问清退款时限、已用流量怎么算，第一次购买建议先买月付。`; } },
   { group: '选购思路', q: '机场是什么？适合所有人吗？',

@@ -33,7 +33,7 @@ const withCode = airports.filter((a) => coupons[a.slug]);
         </ol>
 
         <h2 id="coupon-calc">优惠码折扣计算器：选套餐看用码后多少钱</h2>
-        <p>选品牌和套餐，看登记的优惠码、用码后价格、用码后每 GB 和月均。目前只有灵动云登记了折扣率（ld888 8 折，{coupons.lingdongyun.excludeLabel}不参与）；其他品牌只登记了优惠码，计算器不会替它们编造折扣。</p>
+        <p>选品牌和套餐，看登记的优惠码、用码后价格、用码后每 GB 和月均。目前登记了折扣率的是灵动云（ld888 8 折，{coupons.lingdongyun.excludeLabel}不参与）和跨界（新人码 kuajie 全场 8 折，官网称可与长周期折扣叠加）；其他品牌只登记了优惠码，计算器不会替它们编造折扣。</p>
         <div class="tool card" data-tool="coupon" data-brand="lingdongyun">
           <form class="tool-form" onsubmit="return false">
             <div class="field"><label for="cc-b">品牌</label><select id="cc-b" name="brand"><option value="lingdongyun">灵动云</option></select></div>

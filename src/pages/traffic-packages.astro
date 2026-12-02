@@ -20,7 +20,7 @@ const ldPacks = oneTimePacks.list.filter((x) => x.p.airportSlug === 'lingdongyun
 const faqs = [
   { q: '机场一次性流量包是什么？', a: '一次性流量包是一次付款、得到一笔总流量，用完为止，不按月清零，很多品牌标为「不限时流量包」。和月付套餐不同，它没有每月重置。具体有效期、能否和月付套餐同时使用，以各家官网说明为准。' },
   { q: '流量包和月付哪个划算？', a: `按本站资料算，一次性流量包每 GB 约 ¥${oneTimePacks.minPerGb.toFixed(2)}–${oneTimePacks.maxPerGb.toFixed(2)}，中位数约 ¥${oneTimePacks.medianPerGb.toFixed(2)}；常规月付每 GB 中位数约 ¥${monthlyMedian.toFixed(2)}。每月都用的话月付明显更省，流量包更适合偶尔使用或当备用。` },
-  { q: '流量包能用优惠码吗？', a: `要看各家的规则。本站登记的灵动云优惠码 ${coupons.lingdongyun.code} 不适用于不限时流量包；其他品牌只登记了优惠码，能否用于流量包以结算页为准。` },
+  { q: '流量包能用优惠码吗？', a: `要看各家的规则。本站登记的灵动云优惠码 ${coupons.lingdongyun.code} 不适用于不限时流量包；其他品牌能否用于流量包以结算页为准。` },
   { q: '什么人适合买流量包？', a: '一个月只用几 GB 到几十 GB、用得不规律的人，或者已经有主力套餐、想留一份备用流量的人。如果每个月都稳定使用，先看年付小包和入门月付。' },
 ];
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };

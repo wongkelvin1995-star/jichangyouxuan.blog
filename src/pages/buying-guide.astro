@@ -14,7 +14,7 @@ const steps = [
   { t: '挑 2–3 家放在一起比', d: '同一周期比较每 GB 成本，再看设备政策、客户端方式和退款资料。用<a href="/prices/#compare">多品牌对比工具</a>可以把 3 家并排放在一张表里。不要只看月价，也不要只看排名。' },
   { t: '从官网进入用户中心注册', d: '只从品牌官网或可信入口进入，注意核对域名。注册建议用独立邮箱和独立密码，不要和常用账号的密码相同。本站的注册按钮是推广链接，详见<a href="/affiliate-disclosure/">推广关系说明</a>。' },
   { t: '在用户中心选套餐和付款周期', d: '下单页通常会列出套餐、流量、周期和价格。第一次买某一家，建议先选月付；年付更省，但相当于预付 10 个月左右的费用，见<a href="/guides/monthly-vs-yearly-airport-plan/">《机场月付还是年付？》</a>。' },
-  { t: '在结算页填优惠码，核对实付金额', d: `优惠码一般在结算页填写，以结算页显示的实付金额为准。本站只有灵动云登记了折扣率（${ldc.code}，${ldc.excludeLabel}不参与）；其他品牌只登记了代码，能不能用、省多少以结算页为准。可以先用<a href="/coupons/#coupon-calc">优惠码折扣计算器</a>算一下。` },
+  { t: '在结算页填优惠码，核对实付金额', d: `优惠码一般在结算页填写，以结算页显示的实付金额为准。本站登记了折扣率的是灵动云（${ldc.code} 8 折，${ldc.excludeLabel}不参与）和跨界（新人码 kuajie 全场 8 折）；其他品牌只登记了代码，能不能用、省多少以结算页为准。可以先用<a href="/coupons/#coupon-calc">优惠码折扣计算器</a>算一下。` },
   { t: '付款前读一遍条款', d: `重点看退款、流量重置、设备数量和倍率。本站资料里写明可以退款的只有 ${refundCounts.stated ?? 0} 家，${refundCounts.unstated ?? 0} 家资料没有说明退款，买前可以先问客服。详见<a href="/guides/airport-refund-policy/">《机场可以退款吗？》</a>。` },
   { t: '付款后获取订阅或下载客户端', d: `本站资料里 ${clientCounts.subscription ?? 0} 家标注提供通用订阅链接（可导入 Clash、小火箭、v2rayN 等），${clientCounts.app ?? 0} 家标注使用官方或自研客户端，${clientCounts.both ?? 0} 家两种都有。导入方法见<a href="/guides/clash-shadowrocket-v2rayn-client-guide/">客户端指南</a>和<a href="/device-guide/">设备与客户端指南</a>。` },
   { t: '先试用几天，保存好记录', d: '先用常用的网站和应用试几天，看晚高峰是否够用。订单号、付款记录和与客服的对话截图都留着，需要售后或退款时会用到。确认合适之后，再考虑升级档位或改年付。' },
@@ -39,7 +39,7 @@ const faqs = [
   { q: '在哪里购买机场套餐？', a: '在各品牌官网的用户中心下单。本站每个品牌详细页都有官网入口（推广链接），价格与套餐以官网结算页为准；不要从来历不明的转卖渠道购买。' },
   { q: '第一次买机场选月付还是年付？', a: '建议先买月付。年付的月均价更低，但通常相当于预付 10 个月左右的月付费用，先用一个月确认线路、客户端和设备数都合适，再改年付更稳妥。' },
   { q: '买机场需要注意什么？', a: '重点核对五件事：每月流量与重置方式、流量倍率、设备数量、客户端方式和退款条款。付款前可以把本页的购买前检查清单逐项打勾。' },
-  { q: '机场优惠码在哪里填？', a: `一般在用户中心下单的结算页填写，填写后以结算页显示的实付金额为准。本站登记了 34 家的优惠码，其中只有灵动云登记了折扣率（${ldc.code} 8 折，${ldc.excludeLabel}不参与）。` },
+  { q: '机场优惠码在哪里填？', a: `一般在用户中心下单的结算页填写，填写后以结算页显示的实付金额为准。本站登记了 34 家的优惠码，其中灵动云（${ldc.code} 8 折，${ldc.excludeLabel}不参与）和跨界（新人码 kuajie 全场 8 折）登记了折扣率。` },
 ];
 const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 const howTo = { '@context': 'https://schema.org', '@type': 'HowTo', name: '机场怎么买：从选套餐到导入订阅的 8 个步骤', step: steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.t, text: s.d.replace(/<[^>]+>/g, '') })) };

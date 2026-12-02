@@ -254,17 +254,19 @@
     function run() {
       var b = brand(bs.value), list = byName(b, ts.value), m = list.filter(function (p) { return p.per === 'm'; })[0];
       if (!m) { out.innerHTML = '<p class="small">这家资料里没有可以对照的月付档。</p>'; return; }
-      var base = m.price * 12, h = '<div class="table-wrap"><table class="tool-table"><thead><tr><th>付款方式</th><th>一次付款</th><th>用满 12 个月共付</th><th>比月付省</th><th>折合每月</th></tr></thead><tbody>';
+      var base = m.price * 12, h = '<div class="table-wrap"><table class="tool-table"><thead><tr><th>付款方式</th><th>一次付款</th><th>按 12 个月计</th><th>比月付省</th><th>折合每月</th></tr></thead><tbody>';
       h += '<tr><td>月付 ×12</td><td>¥' + m2(m.price) + '</td><td>¥' + m2(base) + '</td><td>—</td><td>¥' + m2(m.price) + '</td></tr>';
-      ['q', 'h', 'y'].forEach(function (k) {
+      ['q', 'h', 'y', 't', 'T'].forEach(function (k) {
         var p = list.filter(function (x) { return x.per === k; })[0]; if (!p) return;
-        var n = 12 / MONTHS[k], tot = p.price * n;
-        h += '<tr><td>' + PER[k] + (n > 1 ? ' ×' + n : '') + '</td><td>¥' + m2(p.price) + '</td><td>¥' + m2(tot) + '</td><td>¥' + m2(base - tot) + '（' + Math.round((1 - tot / base) * 100) + '%）</td><td>¥' + m2(p.price / MONTHS[k]) + '</td></tr>';
+        var mo = MONTHS[k], per12 = p.price / mo * 12;
+        var label = mo < 12 ? PER[k] + ' ×' + (12 / mo) : mo > 12 ? PER[k] + '（折算 12 个月）' : PER[k];
+        h += '<tr><td>' + label + '</td><td>¥' + m2(p.price) + '</td><td>¥' + m2(per12) + '</td><td>¥' + m2(base - per12) + '（' + Math.round((1 - per12 / base) * 100) + '%）</td><td>¥' + m2(p.price / mo) + '</td></tr>';
       });
       h += '</tbody></table></div>';
       var y = list.filter(function (x) { return x.per === 'y'; })[0];
       if (y) h += '<p class="small">年付 ¥' + m2(y.price) + ' 相当于预付 <b>' + m2(y.price / m.price) + ' 个月</b>的月付：至少要连续用满这么久，年付才比月付划算；中途不用了，多付的部分能否退要看退款条款。</p>';
       else h += '<p class="small">这一档在资料里没有年付价格。</p>';
+      if (list.some(function (x) { return x.per === 't' || x.per === 'T'; })) h += '<p class="small">两年付、三年付按月均折算成 12 个月来比较，实际要一次付清 24 或 36 个月的费用，周期越长，中途停用或服务变动的风险越大。</p>';
       out.innerHTML = h + srcNote();
     }
     bs.addEventListener('change', function () { tiers(); run(); }); ts.addEventListener('change', run);

@@ -143,7 +143,6 @@ const secs = [...home.matchAll(/<section class="[^"]*(bd-hero|home-sec)[^"]*"/g)
 if (secs !== 19) fail(`首页栏目数 ${secs} ≠ 19`);
 if (!/"@type":"ItemList"[\s\S]*?"numberOfItems":12/.test(home)) fail('首页缺少 12 家 ItemList 结构化数据');
 if (!/"@type":"FAQPage"/.test(home)) fail('首页缺少 FAQPage 结构化数据');
-for (const p of pages) if (!['/updates/', '/airports/lingdongyun/'].includes(p.url) && /两年付|三年付/.test(p.html.replace(/<script[\s\S]*?<\/script>/g, ''))) fail(`${p.url} 仍出现两年付 / 三年付`);
 for (const [u, ids] of Object.entries({ '/prices/': ['compare', 'cycle-calc', 'renewal', 'calculator'], '/coupons/': ['coupon-calc'], '/budget-guide/': ['scenario', 'traffic-estimator'], '/buying-guide/': ['checklist'], '/device-guide/': ['device-filter'] })) {
   const pg = pages.find((p) => p.url === u);
   if (!pg) { fail(`缺少页面 ${u}`); continue; }

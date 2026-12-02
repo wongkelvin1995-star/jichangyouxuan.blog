@@ -279,7 +279,7 @@ const verifiedPlans = planStats.verified;
         <div>
           <span class="crown">👑 编辑精选 No.1</span>
           <h3 id="top1-title">{featured.name}<small>核心推荐榜第 1 位 · 推广合作</small></h3>
-          <p>灵动云是本站现阶段的第一位编辑推荐：常规套餐标注不限速、不限设备、1.0 倍率，有月付、季付、半年付、年付四个周期，另有穿云年付、不限时流量包和独立 IP 定制。本站没有公布独立测速，下面只放可以复算的套餐数字。</p>
+          <p>灵动云是本站现阶段的第一位编辑推荐：常规套餐标注不限速、不限设备、1.0 倍率，有月付、季付、半年付、年付、两年付、三年付六个周期，另有穿云年付、不限时流量包和独立 IP 定制。本站没有公布独立测速，下面只放可以复算的套餐数字。</p>
           <div class="bd-stats" aria-label="灵动云套餐数据（按站长提供的官网截图核对）">
             <div class="bd-stat"><small>入门月付（原价）</small><b>{ldStart ? `¥${fmt(ldStart.priceCny)}/月 · ${ldStart.gbPerMonth}GB` : '—'}{ldStart && couponPrice(ldStart) !== null && <span class="bd-after">用码后 ¥{money(couponPrice(ldStart)!)}/月</span>}</b></div>
             <div class="bd-stat"><small>月付每 GB 起</small><b>{ldBest ? `¥${costPerGb(ldBest).toFixed(2)}` : '—'}</b></div>
@@ -457,13 +457,13 @@ const verifiedPlans = planStats.verified;
       <div class="bd-sec-head">
         <div><span class="eyebrow">经典招式</span><h2 id="h-coupon">机场优惠码中心</h2></div>
         <a class="more" href="/coupons/">34 家优惠码 ›</a>
-        <p>优惠码在官网下单的结算页填写。本站登记了 34 家的优惠码，但只有灵动云登记了折扣率；其他品牌能省多少、适用哪些套餐，以结算页为准。</p>
+        <p>优惠码在官网下单的结算页填写。本站登记了 34 家的优惠码，其中灵动云、跨界登记了折扣率；其他品牌能省多少、适用哪些套餐，以结算页为准。</p>
       </div>
       <div class="coupon-hero card">
         <div>
           <span class="chip chip-sun">编辑精选 No.1 · 推广合作</span>
           <h3>灵动云优惠码 <code>{ldCoupon?.code}</code>：{ldCoupon?.discount ? zheLabel(ldCoupon.discount) : ''}</h3>
-          <p class="small">适用：拂风、驭浪、破晓、凌霄的月付、季付、半年付、年付；{ldExcl}不参与。穿云价格已按比例调整为优惠价，不再叠加优惠码。以结算页为准。</p>
+          <p class="small">适用：拂风、驭浪、破晓、凌霄的月付、季付、半年付、年付、两年付、三年付；{ldExcl}不参与。穿云价格已按比例调整为优惠价，不再叠加优惠码。以结算页为准。</p>
           {ldStart && couponPrice(ldStart) !== null && <p class="small">例如拂风月付 ¥{fmt(ldStart.priceCny)} → 用码后 ¥{money(couponPrice(ldStart)!)}。</p>}
         </div>
         <div class="btn-row"><RegisterLink airport={featured} label="前往灵动云官网" class="btn btn-fire btn-sm" where="home-coupon" /><a class="btn btn-ghost btn-sm" href="/coupons/#coupon-calc">优惠码折扣计算器</a></div>
